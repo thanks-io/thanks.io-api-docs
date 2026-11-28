@@ -1106,7 +1106,7 @@
           },
           "custom_background_url": {
             "type": "string",
-            "description": "URL of the custom background image for the message template. Only valid for postcard backs and the interior background of notecards and giftcards.",
+            "description": "URL of the custom background image for the message template. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards.",
             "example": "https://example.com/background.png"
           },
           "qrcode_url": {
@@ -1236,7 +1236,7 @@
           "custom_background_url": {
             "type": "string",
             "format": "uri",
-            "description": "URL of a custom background image for the template. Only valid for postcard backs and the interior background of notecards and giftcards.",
+            "description": "URL of a custom background image for the template. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards.",
             "example": "https://example.com/background.png"
           },
           "qrcode_url": {
@@ -1340,7 +1340,7 @@
           "custom_background_url": {
             "type": "string",
             "format": "uri",
-            "description": "Updated custom background image URL. Only valid for postcard backs and the interior background of notecards and giftcards."
+            "description": "Updated custom background image URL. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards."
           },
           "qrcode_url": {
             "type": "string",
@@ -2499,7 +2499,7 @@
           },
           "custom_background_url": {
             "type": ["string", "null"],
-            "description": "Custom background URL for the order. Only valid for postcard backs and the interior background of notecards and giftcards.",
+            "description": "Custom background URL for the order. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards.",
             "example": "https://s3.amazonaws.com/content.thanks.io/templates/branding-builder-images/c09d39aadfc-3701d4467b8/4524cce0-78cb-11f0-b937-17570cbedaf4.png"
           },
 
@@ -4862,7 +4862,7 @@
                       },
                       "custom_background_image": {
                         "type": "string",
-                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message.",
+                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message. Must be 2588px by 1688px. Keep the right column clear for the magnet, address and postage.",
                         "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
                       }
                     }
@@ -6759,7 +6759,7 @@
                       },
                       "custom_background_image": {
                         "type": "string",
-                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message.",
+                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message. Must be 2588px by 1688px. Keep the right column clear for the magnet, address and postage.",
                         "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
                       }
                     }
