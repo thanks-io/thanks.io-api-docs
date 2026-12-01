@@ -5,11 +5,15 @@ rss: "true"
 mode: "wide"
 ---
 
-<Update label="November 30" tags={["New Feature", "API"]} >
+<Update label="November 30" tags={["New Feature", "API", "MCP"]} >
 
-## Design Mail in Your Own HTML
+## Design Mail in Your Own HTML (API and MCP)
 
-You can now send your own HTML design and have it printed as is. Add `front_html` for a postcard or magnacard front, the outside of a notecard or gift card, or a letter's page background, and `background_html` for a postcard or magnacard back or a notecard's inside.
+<Note>
+This feature is available through the API and the MCP server only. It isn't in the dashboard.
+</Note>
+
+API and MCP users can now send their own HTML design and have it printed as is. Add `front_html` for a postcard or magnacard front, the outside of a notecard or gift card, or a letter's page background, and `background_html` for a postcard or magnacard back or a notecard's inside.
 
 - **Personalized per recipient:** variables like `{{FIRST_NAME|Neighbor}}` or `%FIRST_NAME%` are filled for each piece, and `{{STREET_VIEW}}`, `{{MAP_VIEW}}`, `{{YOUR_LOGO}}`, `{{YOUR_SYMBOL}}` and `{{YOUR_HEADSHOT}}` become image URLs.
 - **Tracked QR codes:** give an empty element `data-qr-url="..."` and each recipient gets their own tracked code, up to 4 per side.
