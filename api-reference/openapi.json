@@ -1050,8 +1050,20 @@
       },
       "creative-id": {
         "type": "integer",
-        "description": "Recommended: send a saved creative instead of assembling image and message parameters per request. ID of a creative from your Creatives library (see List Creatives). The creative is sent exactly as saved: its image template, message template, handwriting and background all come from it. It cannot be combined with any parameter that changes those (image_template_id, message_template_id, front_image_url, message, the handwriting and custom background parameters, pdf_only_url, skip_creative_generation, or for gift cards giftcard_brand and giftcard_amount_in_cents); a request that does is rejected with a 422 naming them. Only qrcode_url and additional_pages_url can be added. The creative must belong to your account, be of the mailer type being sent (for postcards, the size being sent), and be complete (`is_complete: true`).",
+        "description": "Recommended: send a saved creative instead of assembling image and message parameters per request. ID of a creative from your Creatives library (see List Creatives). The creative is sent exactly as saved: its image template, message template, handwriting and background all come from it. It cannot be combined with any parameter that changes those (image_template_id, message_template_id, front_image_url, message, the handwriting and custom background parameters, front_html, background_html, pdf_only_url, skip_creative_generation, or for gift cards giftcard_brand and giftcard_amount_in_cents); a request that does is rejected with a 422 naming them. Only qrcode_url and additional_pages_url can be added. The creative must belong to your account, be of the mailer type being sent (for postcards, the size being sent), and be complete (`is_complete: true`).",
         "example": 501
+      },
+      "front-html": {
+        "type": "string",
+        "maxLength": 524288,
+        "description": "A complete HTML document to print as the front design, in place of an image: the front of a postcard or magnacard, the outside of a notecard or gift card, or the page background of a letter. thanks.io renders it at print size. Replacement variables such as {{FIRST_NAME|Neighbor}} are filled in for each recipient, and an empty element with a data-qr-url attribute gets a tracked QR code. JavaScript does not run, and images and fonts must load from public https URLs. Cannot be combined with creative_id, front_image_url, image_template_id (or image_template), or for letters pdf_only_url. See Design with HTML on the Send Mailer Usage page for canvas sizes, variables and QR codes.",
+        "example": "<!doctype html><html><body style=\"margin:0; width:6.25in; height:4.25in; background:#14324a; color:#fff; font-family:Georgia,serif\"><h1 style=\"margin:0; padding:1.4in 0.6in 0; font-size:0.5in\">Thank you, {{FIRST_NAME|Neighbor}}!</h1></body></html>"
+      },
+      "background-html": {
+        "type": "string",
+        "maxLength": 524288,
+        "description": "A complete HTML document to print behind the message, in place of custom_background_image: the back of a postcard or magnacard, or the inside of a notecard. thanks.io prints the handwritten message on top of it, and on a postcard or magnacard the return address, postage and recipient address, so keep those areas clear. Takes the same replacement variables and data-qr-url tracked QR codes as front_html, under the same rules. Cannot be combined with creative_id or custom_background_image. See Design with HTML on the Send Mailer Usage page.",
+        "example": "<!doctype html><html><body style=\"margin:0; width:6.25in; height:4.25in; background:#fbf7ee\"></body></html>"
       },
       "message-template": {
         "type": "object",
@@ -4556,6 +4568,12 @@
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
                       },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
                       "image_template_id": {
                         "type": "integer",
                         "description": "ID of image template to use for front of postcard. Use a template of the matching type: `postcard` for 4x6, `postcard6x9` for 6x9, `postcard6x11` for 6x11. A 6x9 send also accepts a `postcard` template. Required if front_image_url is not specified.",
@@ -4835,6 +4853,12 @@
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
                       },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
                       "image_template_id": {
                         "type": "integer",
                         "description": "ID of image template to use for front of magnacard. Required if front_image_url is not specified.",
@@ -5059,6 +5083,9 @@
                     "properties": {
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
                       },
                       "image_template_id": {
                         "type": "integer",
@@ -5319,6 +5346,9 @@
                     "properties": {
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
                       },
                       "image_template_id": {
                         "type": "integer",
@@ -5581,6 +5611,12 @@
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
                       },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
                       "image_template_id": {
                         "type": "integer",
                         "description": "ID of image template to use for the exterior of the notecard.   Required if not front_image_url is specified.",
@@ -5835,6 +5871,9 @@
                     "properties": {
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
                       },
                       "image_template_id": {
                         "type": "integer",

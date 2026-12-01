@@ -5,6 +5,21 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="November 30" tags={["New Feature", "API"]} >
+
+## Design Mail in Your Own HTML
+
+You can now send your own HTML design and have it printed as is. Add `front_html` for a postcard or magnacard front, the outside of a notecard or gift card, or a letter's page background, and `background_html` for a postcard or magnacard back or a notecard's inside.
+
+- **Personalized per recipient:** variables like `{{FIRST_NAME|Neighbor}}` or `%FIRST_NAME%` are filled for each piece, and `{{STREET_VIEW}}`, `{{MAP_VIEW}}`, `{{YOUR_LOGO}}`, `{{YOUR_SYMBOL}}` and `{{YOUR_HEADSHOT}}` become image URLs.
+- **Tracked QR codes:** give an empty element `data-qr-url="..."` and each recipient gets their own tracked code, up to 4 per side.
+- **What to know:** no JavaScript runs, images and fonts must be public https URLs, and each field holds up to 524,288 characters (100 KB over MCP).
+- **MCP:** the send tools and `preview-order` take the same fields, and `list-replacement-variables` lists every variable and which of your branding ones are set. `create-campaign` also accepts `creative_id`, and `get-performance` can rank results by creative.
+
+See [Design with HTML](/api-reference/send-mailer-usage#design-with-html) for canvas sizes, variables and QR codes.
+
+</Update>
+
 <Update label="November 24" tags={["New Feature", "API"]} >
 
 ## Typed Fonts for Letters, with Point Sizes and Bold

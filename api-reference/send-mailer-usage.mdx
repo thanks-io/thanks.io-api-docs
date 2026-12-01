@@ -56,6 +56,7 @@ A send with `creative_id` is rejected with a `422` and an error on `creative_id`
   - Message: `message`, `message_template_id` (or `message_template`)
   - Handwriting: `handwriting_style` (or `handwriting_style_id`), `handwriting_color`, `handwriting_size`, `handwriting_realism`
   - Background: `use_custom_background`, `custom_background_image`
+  - HTML designs: `front_html`, `background_html`
   - Letters: `pdf_only_url`, `skip_creative_generation`
   - Gift cards: `giftcard_brand`, `giftcard_amount_in_cents`
 
@@ -85,9 +86,9 @@ The main exception is a letter created from a PDF only. In that case, you only n
 | Requirement | Postcard | Letter | Notecard | Gift Card | Magnacard |
 | --- | --- | --- | --- | --- | --- |
 | Audience (`recipients`, `mailing_lists`, or `radius_search`) | Required | Required | Required | Required | Required |
-| Front image (`creative_id`, `front_image_url`, or `image_template`) | Required unless `message` is specified | Required unless `message` is specified or `pdf_only_url` is set | Required unless `message` is specified | Required unless `message` is specified | Required unless `message` is specified |
+| Front image (`creative_id`, `front_image_url`, `image_template`, or `front_html`) | Required unless `message` is specified | Required unless `message` is specified or `pdf_only_url` is set | Required unless `message` is specified | Required unless `message` is specified | Required unless `message` is specified |
 | Message (`creative_id`, `message`, or `message_template`) | Required | Required unless using `pdf_only_url` | Required | Required | Required |
-| Back or interior image (`custom_background_image`) | Optional | Not used | Optional | Not used | Optional |
+| Back or interior image (`custom_background_image` or `background_html`) | Optional | Not used | Optional | Not used | Optional |
 | PDF-only letter (`pdf_only_url`) | Not used | Optional alternative | Not used | Not used | Not used |
 
 ## _Recipients_
@@ -108,17 +109,18 @@ If you send with `creative_id`, skip this section — the creative supplies the 
 
 For postcards, notecards, magnacards, and gift cards, this is used for the front of the mailer. For windowed and windowless letters, this is used for the background of the cover letter unless you are sending a PDF-only letter.
 
-The front image can be specified in two ways:
+The front image can be specified in three ways:
 
 - Use `front_image_url` to provide a PNG or JPEG image URL.
 - Use `image_template` to provide a thanks.io image template ID.
+- Use `front_html` to provide the design as HTML. See [Design with HTML](#design-with-html).
 
 If you provide `image_template`, you typically do not need `front_image_url`. If you provide `message`, a front image is not required. If you provide `pdf_only_url` for a letter, you do not need either of these fields.
 
 ## _Back/Interior Image_
 
 - Use `custom_background_image` to provide a PNG or JPEG image URL for the back of postcards or magnacards, or the interior of notecards. This is not used for gift cards or letters.
-
+- Use `background_html` to provide the same surface as HTML instead. See [Design with HTML](#design-with-html).
 
 ## _Message_
 
@@ -132,6 +134,82 @@ The content can be specified in two ways:
 
 - Use `message` to provide the text directly.
 - Use `message_template` to reference a thanks.io message template. Message templates can include QR codes and handwriting settings.
+
+# Design with HTML
+
+Instead of an image, you can send a design as HTML. thanks.io renders it at print size and fills it in for each recipient.
+
+- `front_html` fills the same place as `front_image_url`: the front of a postcard or magnacard, the outside of a notecard or gift card, or the page background of a letter.
+- `background_html` fills the same place as `custom_background_image`: the back of a postcard or magnacard, or the inside of a notecard. Letters and gift cards don't take it.
+
+```json
+{
+  "front_html": "<!doctype html><html><body style=\"margin:0; width:6.25in; height:4.25in; background:#14324a; color:#fff; font-family:Georgia,serif\"><h1 style=\"margin:0; padding:1.4in 0.6in 0; font-size:0.5in\">Thank you, {{FIRST_NAME|Neighbor}}!</h1></body></html>",
+  "message": "Hi %FIRST_NAME%, thanks for stopping by last week.",
+  "recipients": [
+    { "name": "Jane Doe", "address": "123 Main St", "city": "Austin", "province": "TX", "postal_code": "78701" }
+  ]
+}
+```
+
+Set `preview` to `true` to get proof images before you send. The proof shows the first recipient, or a sample one for a send to mailing lists.
+
+## _Canvas Sizes_
+
+Send a complete HTML document sized to the full canvas, at 96 CSS pixels per inch. The canvas includes the bleed, so keep text and anything important about 0.25 in inside the edges.
+
+| Mailpiece | `front_html` | `background_html` |
+| --- | --- | --- |
+| 4x6 postcard | 6.25 x 4.25 in | 6.25 x 4.25 in |
+| 6x9 postcard | 9.125 x 6.125 in | 9.125 x 6.125 in |
+| 6x11 postcard | 11.125 x 5.925 in | 11.125 x 5.925 in |
+| Magnacard | 8.63 x 5.63 in | 8.63 x 5.63 in |
+| Notecard | 6 x 4.38 in | 5.5 x 8.25 in |
+| Gift card | 6 x 4.38 in | Not used |
+| Letter | 8.5 x 11 in | Not used |
+
+thanks.io prints the handwritten message on top of a `background_html`, and on a postcard or magnacard the return address, postage and recipient address in the bottom-right corner. Leave that corner empty, keep the area behind the message plain, and on a letter keep the page light behind the text.
+
+## _Rules for the HTML_
+
+- JavaScript does not run.
+- Images and fonts must load from public `https` URLs. Web fonts such as Google Fonts work.
+- Each field takes up to 524,288 characters. Link images and fonts by URL rather than embedding them.
+- A design that would print badly is refused with an error that says why, and no order is created: for example an image that doesn't load.
+- `front_html` can't be combined with `creative_id`, `front_image_url`, `image_template_id` (or `image_template`), or on letters `pdf_only_url`. `background_html` can't be combined with `creative_id` or `custom_background_image`.
+- The [estimate endpoints](#estimate) accept both fields and price the order without rendering them.
+
+## _Replacement Variables_
+
+The replacement variables a message takes also work in the HTML, written `{{FIRST_NAME}}` or `%FIRST_NAME%`, and are filled in for each recipient. Add a fallback for recipients with nothing to put there: `{{FIRST_NAME|Neighbor}}`. Values are escaped for HTML. Anything that isn't a variable name prints exactly as written, and a preview lists those in `warnings` so you can catch a typo.
+
+A sender variable your account hasn't set, such as `{{YOUR_PHONE}}`, stops the send unless you give it a fallback. Set them under **Branding** in your dashboard.
+
+Five variables are filled with an image URL, for an `<img src>` or a CSS `url()`:
+
+| Variable | Fills with |
+| --- | --- |
+| `{{STREET_VIEW}}` | A Street View photo of the recipient's property, or a map view when there is no photo. |
+| `{{MAP_VIEW}}` | A satellite view of the same address. |
+| `{{YOUR_LOGO}}`, `{{YOUR_SYMBOL}}`, `{{YOUR_HEADSHOT}}` | Your account's branding images. |
+
+```html
+<img src="{{STREET_VIEW}}" style="width:100%; height:3in; object-fit:cover">
+```
+
+`{{STREET_VIEW}}` and `{{MAP_VIEW}}` show the recipient's [absentee (property) address](/api-reference/recipients-usage#absentee-property-address) when it has one, and otherwise the address the piece is mailed to. The photo is about 625 x 425 pixels, so print it no larger than about half a postcard. A branding image takes a fallback URL the same way: `{{YOUR_HEADSHOT|https://example.com/me.jpg}}`.
+
+## _Tracked QR Codes in HTML_
+
+To print a tracked QR code, add an empty element with a `data-qr-url` attribute set to where scans should go, and size and place it with CSS:
+
+```html
+<div data-qr-url="https://example.com/offer" style="position:absolute; right:0.5in; top:0.5in; width:1in; height:1in"></div>
+```
+
+thanks.io fills the element with its own code for each recipient, so scans appear in your results and trigger scan notifications. Make it at least 0.6 in square, on a white background. An empty `data-qr-url=""` uses the send's `qrcode_url`, and a destination kept in a custom field works too: `data-qr-url="{{CUSTOM1}}"`. Each side can carry up to 4 tracked codes.
+
+A QR code you place as your own image prints as is and isn't tracked. A preview points it out in `warnings`.
 
 # Postage Class
 
