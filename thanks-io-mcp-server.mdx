@@ -25,6 +25,10 @@ https://mcp.thanks.io/mcp
   This is a different server from the [Documentation MCP Server](/mcp-server) at `https://docs.thanks.io/mcp`. The documentation server only searches these docs and cannot read your account or send mail. Use the server on this page to work with your account.
 </Note>
 
+The server is listed in the [Glama MCP connector directory](https://glama.ai/mcp/connectors/io.thanks/mcp), which checks its tool definitions and that the endpoint is responding:
+
+[![thanks.io MCP connector](https://glama.ai/mcp/connectors/io.thanks/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/io.thanks/mcp)
+
 ## Before You Start
 
 You will need:
@@ -184,7 +188,7 @@ Some examples to start with:
 The server guides every assistant through the same steps before any mail goes out:
 
 1. Pick the audience: a saved mailing list, or addresses you provide.
-2. Pick what to print: usually a saved creative from your creatives library, or a front design and a message.
+2. Pick what to print: usually a saved creative from your creatives library, or a front design and a message. When you hand the assistant your own HTML design, it can print that instead.
 3. Preview the order with `preview-order`, which renders proof images and calculates the exact total without charging anything.
 4. Show you the proofs and the total, and wait for your confirmation.
 5. Send with the matching send tool.
@@ -200,7 +204,7 @@ To act for one of your sub-accounts, ask the assistant to use that sub-account. 
 | Tool | What it does |
 |---|---|
 | `get-account-overview` | One briefing on the account: plan and balance, send history, best and worst performing designs and messages, mailing lists, and running campaigns. |
-| `get-performance` | QR scan rates, gift card redemptions and spend, broken down by design, message, mailer type, mailing list or campaign. |
+| `get-performance` | QR scan rates, gift card redemptions and spend, broken down by creative, design, message, mailer type, mailing list or campaign. |
 | `get-marketing-playbook` | Proven direct mail plays, response benchmarks and follow-up practices, for strategy questions. |
 
 ### Account and catalog
@@ -218,6 +222,7 @@ To act for one of your sub-accounts, ask the assistant to use that sub-account. 
 | `create-message-template` | Save a message with its handwriting style, size and color, or a PDF to mail as a letter. |
 | `update-message-template` | Change one of your saved messages. |
 | `list-giftcard-brands` | Gift card brands you can send. |
+| `list-replacement-variables` | Every replacement variable a message or an HTML design can use, what each one prints, and which of your sender variables your account has set. |
 
 ### Creatives library
 
@@ -286,6 +291,9 @@ The send tools need **Allow orders via MCP**. A recipient given an email address
 - `postage_class`: `first_class` or `standard`. See [Postage Class](/api-reference/send-mailer-usage#postage-class).
 - `return_address_id`: one of your saved return addresses, listed by `get-account-info`, in place of typing a return address.
 - `realism`: turn handwriting realism on or off for this order.
+- `front_html` and `background_html`: a design you supply as HTML, printed in place of a front image or a back or interior background. Each takes up to 100 KB over MCP. Letters and gift cards take `front_html` only. Replacement variables, image variables and tracked QR codes work as they do for the API: see [Design with HTML](/api-reference/send-mailer-usage#design-with-html). The assistant uses these only when you give it the HTML or a design to reproduce exactly; otherwise it sends a creative or draws a design in ThanksAI Studio.
+
+When an HTML design prints a QR code thanks.io won't track, uses something written like a replacement variable that isn't one, or leaves a variable blank for the recipient the proof shows, `preview-order` says so, and the assistant raises it with you before sending.
 
 On the Free and Business plans, `preview-order` proof images carry a **DRAFT** watermark. The mail you send prints without it.
 
@@ -318,7 +326,7 @@ Webhooks follow the same plan rules as in your dashboard: they need a paid plan,
 | Tool | What it does |
 |---|---|
 | `list-campaigns` | Your recurring campaigns and whether each is active. |
-| `create-campaign` | Create a recurring campaign for a mailing list. New campaigns start paused. |
+| `create-campaign` | Create a recurring campaign for a mailing list, from a creative or from a saved front design and message. New campaigns start paused. |
 | `set-campaign-active` | Turn a campaign on or pause it. Turning one on needs **Allow orders via MCP**. Pausing is always allowed. |
 
 ### Prompts
@@ -333,7 +341,7 @@ Every tool is in one of three groups, by what it can do to your account. Each to
 
 These only read your account. They never change, charge or send anything.
 
-`get-account-overview`, `get-performance`, `get-marketing-playbook`, `get-account-info`, `list-sub-accounts`, `list-handwriting-styles`, `list-image-templates`, `list-message-templates`, `list-giftcard-brands`, `list-gifts`, `preview-gift`, `list-creatives`, `get-creative`, `get-studio-design`, `list-studio-designs`, `list-mailing-lists`, `list-recipients`, `search-lead-topics`, `suggest-lead-locations`, `get-targeted-leads-preview`, `list-lead-feeds`, `list-orders`, `get-order`, `get-order-stats`, `list-order-recipients`, `search-order-recipients`, `list-webhooks`, `list-campaigns`
+`get-account-overview`, `get-performance`, `get-marketing-playbook`, `get-account-info`, `list-sub-accounts`, `list-handwriting-styles`, `list-image-templates`, `list-message-templates`, `list-giftcard-brands`, `list-gifts`, `preview-gift`, `list-replacement-variables`, `list-creatives`, `get-creative`, `get-studio-design`, `list-studio-designs`, `list-mailing-lists`, `list-recipients`, `search-lead-topics`, `suggest-lead-locations`, `get-targeted-leads-preview`, `list-lead-feeds`, `list-orders`, `get-order`, `get-order-stats`, `list-order-recipients`, `search-order-recipients`, `list-webhooks`, `list-campaigns`
 
 ### Write
 
@@ -380,6 +388,11 @@ A refused call returns a message saying why, and nothing is charged:
 - **Too many orders.** Over 10 orders in a minute, a send is refused and the message says how many seconds to wait.
 - **Too many previews.** Over 20 Targeted Leads previews in an hour, a preview is refused and the message says how many minutes to wait.
 - **Charge failed.** If the billing charge fails, or the chosen mailing lists have no deliverable recipients, the order is not placed.
+
+Two creates are not refused when repeated, but hand back the first result instead of making a copy:
+
+- **`create-webhook`** with the same event, stage, URL, method, mailing list and sub-account as a webhook you already have returns that webhook, so events are never delivered twice. Use `update-webhook` to change it.
+- **`create-mailing-list`** with the same name and sub-account as a list made in the last 10 minutes returns that list. Lists with the same name made further apart are still allowed.
 
 An unexpected error returns a reference code to quote to [support@thanks.io](mailto:support@thanks.io).
 

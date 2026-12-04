@@ -405,23 +405,27 @@
         "properties": {
           "id": {
             "type": "integer",
+            "description": "Order ID. Use it with Track Order, List Order Items and Cancel Order.",
             "example": 42708
           },
           "message": {
             "type": "string",
+            "description": "The handwritten message as submitted, with replacement variables such as `%FIRST_NAME%` left unresolved. Each piece fills them in for its own recipient.",
             "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
           },
           "size": {
             "type": "string",
-            "description": "Only valid for postcards",
+            "description": "Postcard size: `4x6`, `6x9` or `6x11`. Empty for other mailer types.",
             "example": "4x6"
           },
           "sub_account_id": {
             "type": ["integer", "null"],
+            "description": "The sub-account the order was placed for, or `null` when it was placed for the main account.",
             "example": null
           },
           "type": {
             "type": "string",
+            "description": "Mailer type. Some older 6x9 postcard orders report `postcard` with a `size` of `6x9`.",
             "enum": [
               "postcard",
               "postcard6x9",
@@ -430,12 +434,14 @@
               "notecard",
               "giftcard",
               "windowlessletter",
-              "gift"
+              "gift",
+              "magnacard"
             ],
             "example": "postcard"
           },
           "display_type": {
             "type": "string",
+            "description": "Human-readable mailer type: `Postcard-4x6`, `Postcard-6x9`, `Postcard-6x11`, `Windowed Letter`, `Windowless Letter`, `Notecard`, `Magnacard` or `Giftcard`.",
             "example": "Postcard-4x6"
           },
           "style": {
@@ -445,50 +451,62 @@
           },
           "front_image": {
             "type": "string",
+            "description": "URL of the front design printed on the order's pieces.",
             "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
           },
           "high_quality_preview": {
-            "type": "string",
-            "description": "PDF of the high quality preview of the order"
+            "type": ["string", "null"],
+            "description": "URL of a PDF proof of the whole piece, rendered for one sample recipient. `null` until the proof has been generated, shortly after the order is placed."
           },
           "authorization_total": {
             "type": "integer",
+            "description": "Estimated cost of the order in cents, deducted from your account balance when the order was placed. It is set once and never changes. Compare it with `grand_total` once the order has settled to see what was credited back or charged at settlement. `0` for test-mode orders. Gift card face values are not included.",
             "example": 73
           },
           "grand_total": {
             "type": "integer",
+            "description": "Final cost of the order in cents, calculated when the order settles, once every piece has been processed. Pieces that could not be mailed (for example an undeliverable address or a duplicate recipient) are not charged. `0` until the order settles, and `0` for a cancelled order. At settlement, if `authorization_total` is higher, the difference is credited back to your account balance; if it is lower, the difference is deducted. Gift card face values are not included.",
             "example": 73
           },
           "order_total": {
             "type": "integer",
+            "description": "The order's cost in cents: `grand_total` once the order has settled, `authorization_total` until then. Use this field when you want a single figure for what the order costs. Gift card face values are not included.",
             "example": 73
           },
           "total_estimated_recipients": {
             "type": "integer",
+            "description": "Number of pieces the order was priced for when it was placed. `authorization_total` is based on this count.",
             "example": 1
           },
           "total_recipients": {
             "type": "integer",
+            "description": "Number of pieces actually sent, counted when the order settles. Excludes recipients that could not be mailed. `0` until the order settles, and `0` for a cancelled order.",
             "example": 1
           },
           "recipient_count": {
             "type": "integer",
+            "description": "The order's piece count: `total_recipients` once the order has settled, `total_estimated_recipients` until then.",
             "example": 1
           },
           "status": {
             "type": "string",
+            "description": "Order status.\n\n- `Reviewing`: placed and not yet sent to print. Orders in this status can be cancelled.\n- `Printing`: being printed.\n- `Printed`: printed and waiting to be mailed.\n- `Shipped`: handed to the postal service.\n- `Fulfilled`: every piece has been processed and the order has settled.\n- `Delivered`: delivered.\n- `Cancelled`: cancelled. Test-mode orders also report this status.\n- `Error`: the order settled with no pieces sent, for example because no recipient could be mailed.\n\nTrack each piece's delivery with List Order Items.",
+            "enum": ["Reviewing", "Printing", "Printed", "Shipped", "Fulfilled", "Delivered", "Cancelled", "Error"],
             "example": "Fulfilled"
           },
           "method": {
             "type": "string",
+            "description": "How the order was placed, for example `API`, `Campaign`, `Send Mail Wizard`, `Zapier`, `AI Agent` or `Email send@thanks.io`.",
             "example": "Campaign"
           },
           "cancellable": {
             "type": "boolean",
+            "description": "Whether the order is still early enough in production to be cancelled. Cancel Order accepts only orders in `Reviewing` status.",
             "example": false
           },
           "total_scans": {
             "type": "integer",
+            "description": "Number of times the QR codes on this order's pieces have been scanned.",
             "example": 0
           },
           "metadata": {
@@ -502,11 +520,13 @@
           "created_at": {
             "type": "string",
             "format": "date-time",
+            "description": "When the order was placed, in UTC.",
             "example": "2025-09-08T16:05:12.000000Z"
           },
           "updated_at": {
             "type": "string",
             "format": "date-time",
+            "description": "When the order last changed, in UTC.",
             "example": "2025-09-08T16:06:08.000000Z"
           }
         }
@@ -1046,8 +1066,20 @@
       },
       "creative-id": {
         "type": "integer",
-        "description": "Recommended: send a saved creative instead of assembling image and message parameters per request. ID of a creative from your Creatives library (see List Creatives). The creative is sent exactly as saved: its image template, message template, handwriting and background all come from it. It cannot be combined with any parameter that changes those (image_template_id, message_template_id, front_image_url, message, the handwriting and custom background parameters, pdf_only_url, skip_creative_generation, or for gift cards giftcard_brand and giftcard_amount_in_cents); a request that does is rejected with a 422 naming them. Only qrcode_url and additional_pages_url can be added. The creative must belong to your account, be of the mailer type being sent (for postcards, the size being sent), and be complete (`is_complete: true`).",
+        "description": "Recommended: send a saved creative instead of assembling image and message parameters per request. ID of a creative from your Creatives library (see List Creatives). The creative is sent exactly as saved: its image template, message template, handwriting and background all come from it. It cannot be combined with any parameter that changes those (image_template_id, message_template_id, front_image_url, message, the handwriting and custom background parameters, front_html, background_html, pdf_only_url, skip_creative_generation, or for gift cards giftcard_brand and giftcard_amount_in_cents); a request that does is rejected with a 422 naming them. Only qrcode_url and additional_pages_url can be added. The creative must belong to your account, be of the mailer type being sent (for postcards, the size being sent), and be complete (`is_complete: true`).",
         "example": 501
+      },
+      "front-html": {
+        "type": "string",
+        "maxLength": 524288,
+        "description": "A complete HTML document to print as the front design, in place of an image: the front of a postcard or magnacard, the outside of a notecard or gift card, or the page background of a letter. thanks.io renders it at print size. Replacement variables such as {{FIRST_NAME|Neighbor}} are filled in for each recipient, and an empty element with a data-qr-url attribute gets a tracked QR code. JavaScript does not run, and images and fonts must load from public https URLs. Cannot be combined with creative_id, front_image_url, image_template_id (or image_template), or for letters pdf_only_url. See Design with HTML on the Send Mailer Usage page for canvas sizes, variables and QR codes.",
+        "example": "<!doctype html><html><body style=\"margin:0; width:6.25in; height:4.25in; background:#14324a; color:#fff; font-family:Georgia,serif\"><h1 style=\"margin:0; padding:1.4in 0.6in 0; font-size:0.5in\">Thank you, {{FIRST_NAME|Neighbor}}!</h1></body></html>"
+      },
+      "background-html": {
+        "type": "string",
+        "maxLength": 524288,
+        "description": "A complete HTML document to print behind the message, in place of custom_background_image: the back of a postcard or magnacard, or the inside of a notecard. thanks.io prints the handwritten message on top of it, and on a postcard or magnacard the return address, postage and recipient address, so keep those areas clear. Takes the same replacement variables and data-qr-url tracked QR codes as front_html, under the same rules. Cannot be combined with creative_id or custom_background_image. See Design with HTML on the Send Mailer Usage page.",
+        "example": "<!doctype html><html><body style=\"margin:0; width:6.25in; height:4.25in; background:#fbf7ee\"></body></html>"
       },
       "message-template": {
         "type": "object",
@@ -1069,9 +1101,9 @@
             "example": 18
           },
           "font_size": {
-            "type": "integer",
-            "description": "Font size used in the message template.  Only valid for AI fonts",
-            "enum": ["auto", "large", "medium", "small"]
+            "type": "string",
+            "description": "Font size used in the message template: `auto`, `small`, `medium`, `large` or `extralarge`, or for a `Typed` handwriting style a point size from 8 to 24, such as `11`.",
+            "example": "auto"
           },
           "font_color": {
             "type": "string",
@@ -1102,7 +1134,7 @@
           },
           "custom_background_url": {
             "type": "string",
-            "description": "URL of the custom background image for the message template. Only valid for postcard backs and the interior background of notecards and giftcards.",
+            "description": "URL of the custom background image for the message template. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards.",
             "example": "https://example.com/background.png"
           },
           "qrcode_url": {
@@ -1232,7 +1264,7 @@
           "custom_background_url": {
             "type": "string",
             "format": "uri",
-            "description": "URL of a custom background image for the template. Only valid for postcard backs and the interior background of notecards and giftcards.",
+            "description": "URL of a custom background image for the template. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards.",
             "example": "https://example.com/background.png"
           },
           "qrcode_url": {
@@ -1336,7 +1368,7 @@
           "custom_background_url": {
             "type": "string",
             "format": "uri",
-            "description": "Updated custom background image URL. Only valid for postcard backs and the interior background of notecards and giftcards."
+            "description": "Updated custom background image URL. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards."
           },
           "qrcode_url": {
             "type": "string",
@@ -2772,6 +2804,11 @@
             "description": "Set to true to enable the realism effect for AI fonts.",
             "example": true
           },
+          "font_size": {
+            "type": "string",
+            "description": "Handwriting size:`auto`, `small`, `medium`, `large` or `extralarge` (lowercase). For a `Typed` handwriting style (see List Handwriting Styles) it can also be a point size from 8 to 24, such as `11` for a business letter. At a point size a typed style prints as a letter at exactly that size, where a blank line starts a new paragraph; a message too long for the space at that size is rejected rather than shrunk. `auto` fits the message to the space.",
+            "example": "auto"
+          },
           "sub_account": {
             "type": "integer",
             "description": "Sub-account ID to use for this order.",
@@ -2907,7 +2944,7 @@
           },
           "custom_background_url": {
             "type": ["string", "null"],
-            "description": "Custom background URL for the order. Only valid for postcard backs and the interior background of notecards and giftcards.",
+            "description": "Custom background URL for the order. Only valid for postcard and magnacard backs and the interior background of notecards and giftcards.",
             "example": "https://s3.amazonaws.com/content.thanks.io/templates/branding-builder-images/c09d39aadfc-3701d4467b8/4524cce0-78cb-11f0-b937-17570cbedaf4.png"
           },
 
@@ -2928,8 +2965,7 @@
           },
           "font_size": {
             "type": "string",
-            "description": "Font size for the order",
-            "enum": ["auto", "small", "medium", "large"],
+            "description": "Font size for the order: `auto`, `small`, `medium`, `large` or `extralarge`, or a point size such as `11` for a `Typed` handwriting style.",
             "example": "auto"
           },
           "style": {
@@ -4969,6 +5005,12 @@
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
                       },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
                       "image_template_id": {
                         "type": "integer",
                         "description": "ID of image template to use for front of postcard. Use a template of the matching type: `postcard` for 4x6, `postcard6x9` for 6x9, `postcard6x11` for 6x11. A 6x9 send also accepts a `postcard` template. Required if front_image_url is not specified.",
@@ -5248,6 +5290,12 @@
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
                       },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
                       "image_template_id": {
                         "type": "integer",
                         "description": "ID of image template to use for front of magnacard. Required if front_image_url is not specified.",
@@ -5275,7 +5323,7 @@
                       },
                       "custom_background_image": {
                         "type": "string",
-                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message.",
+                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message. Must be 2588px by 1688px. Keep the right column clear for the magnet, address and postage.",
                         "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
                       }
                     }
@@ -5472,6 +5520,9 @@
                     "properties": {
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
                       },
                       "image_template_id": {
                         "type": "integer",
@@ -5732,6 +5783,9 @@
                     "properties": {
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
                       },
                       "image_template_id": {
                         "type": "integer",
@@ -5994,6 +6048,12 @@
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
                       },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
                       "image_template_id": {
                         "type": "integer",
                         "description": "ID of image template to use for the exterior of the notecard.   Required if not front_image_url is specified.",
@@ -6248,6 +6308,9 @@
                     "properties": {
                       "creative_id": {
                         "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
                       },
                       "image_template_id": {
                         "type": "integer",
@@ -7172,7 +7235,7 @@
                       },
                       "custom_background_image": {
                         "type": "string",
-                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message.",
+                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message. Must be 2588px by 1688px. Keep the right column clear for the magnet, address and postage.",
                         "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
                       }
                     }
@@ -7586,9 +7649,9 @@
                           },
                           "type": {
                             "type": "string",
-                            "description": "Type of handwriting style",
+                            "description": "Type of handwriting style. `Typed` styles are computer fonts for typed letters: they take a point size as `font_size`, and `**double asterisks**` around words in their message print those words bold.",
                             "example": "Realistic",
-                            "enum": ["Realistic", "AI"]
+                            "enum": ["Realistic", "Bold", "International", "AI", "Typed"]
                           }
                         }
                       }
@@ -8018,14 +8081,6 @@
                         ]
                       },
                       {
-                        "brand_code": "ontheborder",
-                        "title": "On The Border",
-                        "image": "https://cdn.thanks.io/giftcards/ontheborder.png",
-                        "available_amounts": [
-                          500, 1000, 1500, 2000, 2500, 5000, 10000
-                        ]
-                      },
-                      {
                         "brand_code": "outback",
                         "title": "Outback Steakhouse",
                         "image": "https://cdn.thanks.io/giftcards/outback.png",
@@ -8152,7 +8207,7 @@
                         "brand_code": "playstationus",
                         "title": "Sony Playstation",
                         "image": "https://cdn.thanks.io/giftcards/playstation.png",
-                        "available_amounts": [1000, 5000]
+                        "available_amounts": [5000]
                       },
                       {
                         "brand_code": "regal",
@@ -8258,14 +8313,6 @@
                         ]
                       },
                       {
-                        "brand_code": "ebay1",
-                        "title": "eBay",
-                        "image": "https://cdn.thanks.io/giftcards/ebay.png",
-                        "available_amounts": [
-                          500, 1000, 1500, 2000, 2500, 5000, 10000
-                        ]
-                      },
-                      {
                         "brand_code": "fanatics",
                         "title": "Fanatics",
                         "image": "https://cdn.thanks.io/giftcards/fanatics.png",
@@ -8314,7 +8361,7 @@
                         "title": "REI",
                         "image": "https://cdn.thanks.io/giftcards/rei.png",
                         "available_amounts": [
-                          1000, 1500, 2000, 2500, 5000, 10000, 20000
+                          1500, 2000, 2500, 5000, 10000, 20000
                         ]
                       },
                       {
@@ -8323,14 +8370,6 @@
                         "image": "https://cdn.thanks.io/giftcards/sephora.png",
                         "available_amounts": [
                           1000, 1500, 2000, 2500, 5000, 10000, 20000
-                        ]
-                      },
-                      {
-                        "brand_code": "spaweek",
-                        "title": "Spa Week",
-                        "image": "https://cdn.thanks.io/giftcards/spaweek.png",
-                        "available_amounts": [
-                          500, 1000, 1500, 2000, 2500, 5000, 10000, 20000
                         ]
                       }
                     ]
@@ -8600,15 +8639,6 @@
                       "group": "Food"
                     },
                     {
-                      "brand_code": "ontheborder",
-                      "title": "On The Border",
-                      "image": "https://cdn.thanks.io/giftcards/ontheborder.png",
-                      "available_amounts": [
-                        500, 1000, 1500, 2000, 2500, 5000, 10000
-                      ],
-                      "group": "Food"
-                    },
-                    {
                       "brand_code": "outback",
                       "title": "Outback Steakhouse",
                       "image": "https://cdn.thanks.io/giftcards/outback.png",
@@ -8745,7 +8775,7 @@
                       "brand_code": "playstationus",
                       "title": "Sony Playstation",
                       "image": "https://cdn.thanks.io/giftcards/playstation.png",
-                      "available_amounts": [1000, 5000],
+                      "available_amounts": [5000],
                       "group": "Entertainment"
                     },
                     {
@@ -8860,15 +8890,6 @@
                       "group": "Gifts"
                     },
                     {
-                      "brand_code": "ebay1",
-                      "title": "eBay",
-                      "image": "https://cdn.thanks.io/giftcards/ebay.png",
-                      "available_amounts": [
-                        500, 1000, 1500, 2000, 2500, 5000, 10000
-                      ],
-                      "group": "Gifts"
-                    },
-                    {
                       "brand_code": "fanatics",
                       "title": "Fanatics",
                       "image": "https://cdn.thanks.io/giftcards/fanatics.png",
@@ -8921,7 +8942,7 @@
                       "title": "REI",
                       "image": "https://cdn.thanks.io/giftcards/rei.png",
                       "available_amounts": [
-                        1000, 1500, 2000, 2500, 5000, 10000, 20000
+                        1500, 2000, 2500, 5000, 10000, 20000
                       ],
                       "group": "Gifts"
                     },
@@ -8931,15 +8952,6 @@
                       "image": "https://cdn.thanks.io/giftcards/sephora.png",
                       "available_amounts": [
                         1000, 1500, 2000, 2500, 5000, 10000, 20000
-                      ],
-                      "group": "Gifts"
-                    },
-                    {
-                      "brand_code": "spaweek",
-                      "title": "Spa Week",
-                      "image": "https://cdn.thanks.io/giftcards/spaweek.png",
-                      "available_amounts": [
-                        500, 1000, 1500, 2000, 2500, 5000, 10000, 20000
                       ],
                       "group": "Gifts"
                     },
@@ -10644,7 +10656,7 @@
       "get": {
         "tags": ["Orders"],
         "summary": "List Orders",
-        "description": "Return list of recent orders.",
+        "description": "Return list of recent orders, newest first. Amounts are integer cents. Each order reports its estimated cost (`authorization_total`), its final cost (`grand_total`) and the figure that currently applies (`order_total`). Individual balance transactions, such as the deduction when an order is placed and any credit returned at settlement, are not available through the API; they are listed in Billing History in your dashboard.",
         "parameters": [
           {
             "$ref": "#/components/parameters/items_per_page"
