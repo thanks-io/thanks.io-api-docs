@@ -5,6 +5,23 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="December 8" tags={["New Feature"]} >
+
+## Send Real Gifts in Place of Mail
+
+You can now send a real gift, such as a box of cookies, made and shipped by our gift partner. Pick one from the **Gifts** page, or have a recurring campaign send a gift.
+
+- **Personal touch:** each gift says what you add: a short handwritten note and sign-off (replacement variables work), an image, or nothing.
+- **Where gifts ship:** US addresses only. Recipients a gift can't reach are left out before you're charged.
+- **Pricing:** the full price per recipient, shipping included, on every plan. Free plans need a card on file.
+- **Cancel window:** you can cancel during the order's review window (one hour by default). After that it goes to the gift partner.
+- **Tracking:** order history shows carrier tracking and estimated delivery, and order item webhooks include tracking.
+- **API and MCP:** use `GET /gifts`, `POST /estimate/gift` and `POST /send/gift`, or the `list-gifts`, `preview-gift` and `send-gift` tools.
+
+Gifts ship to a named person, so "Or Current Resident" doesn't apply. See [Gifts](/api-reference/gifts-usage) and the [MCP server](/thanks-io-mcp-server).
+
+</Update>
+
 <Update label="November 30" tags={["New Feature", "API", "MCP"]} >
 
 ## Design Mail in Your Own HTML (API and MCP)

@@ -9097,7 +9097,7 @@
                     },
                     "can_send_gifts": {
                       "type": "boolean",
-                      "description": "Whether this account's plan allows sending gifts (Business plan and up)."
+                      "description": "Whether this account can send gifts now. Gifts are available on every plan; a free-plan account needs a card on file."
                     }
                   }
                 }
@@ -9150,7 +9150,7 @@
         ],
         "operationId": "sendGift",
         "summary": "Send Gift",
-        "description": "Send a gift with whatever it takes (a handwritten note, an image, or nothing) to each recipient. **You have one hour after a gift order is placed to cancel it** (the account's order review window). After that it goes to our gift partner and cannot be cancelled or changed. Requires the Business plan or higher.",
+        "description": "Send a gift with whatever it takes (a handwritten note, an image, or nothing) to each recipient. **You have one hour after a gift order is placed to cancel it** (the account's order review window). After that it goes to our gift partner and cannot be cancelled or changed. Available on every plan; a free-plan account needs a card on file.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -9172,7 +9172,7 @@
             }
           },
           "402": {
-            "description": "The plan does not allow gifts (`code: gifts_require_paid_plan`), or the charge failed."
+            "description": "A free-plan account has no card on file (`code: gifts_require_card`), or the charge failed."
           },
           "409": {
             "description": "An identical order was placed less than 2 minutes ago."

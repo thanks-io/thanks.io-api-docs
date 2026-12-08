@@ -2,13 +2,13 @@
 title: "thanks.io MCP Server"
 sidebarTitle: "MCP Server for AI Assistants"
 og:title: "thanks.io MCP Server - Connect Claude, ChatGPT and other AI assistants"
-description: "Connect Claude, ChatGPT, Gemini, Cursor or any MCP client to your thanks.io account to plan, preview and send real postcards, letters, notecards, magnacards and gift cards."
+description: "Connect Claude, ChatGPT, Gemini, Cursor or any MCP client to your thanks.io account to plan, preview and send real postcards, letters, notecards, magnacards, gift cards and gifts."
 mode: "wide"
 ---
 
 The thanks.io MCP server lets an AI assistant work in your thanks.io account. Once it is connected, you can ask in plain language and the assistant does the work with the tools listed on this page:
 
-- **Send real mail.** Postcards, windowed and windowless letters, notecards, magnacards and gift cards, to saved mailing lists or addresses you give it.
+- **Send real mail and gifts.** Postcards, windowed and windowless letters, notecards, magnacards and gift cards, to saved mailing lists or addresses you give it, or a gift such as a box of cookies in place of a mail piece.
 - **Preview and price first.** Every order can be rendered as proof images with its exact total before anything is charged.
 - **Design.** Use your saved creatives and templates, or have ThanksAI Studio draw a new front design from a description.
 - **Build audiences.** Create mailing lists and add recipients, or find new people to mail with Targeted Leads, once or through a daily or weekly lead feed.
@@ -369,7 +369,7 @@ These can spend money or send recipient data outside thanks.io, so the assistant
 |---|---|---|
 | `send-postcard`, `send-letter`, `send-windowlessletter`, `send-notecard`, `send-magnacard` | Places a paid order, charged to your credit balance or card. Mail can't be recalled once printing starts. | **Allow orders via MCP** |
 | `send-giftcard` | Places a paid order as above, also charged the face value of every card. | **Allow orders via MCP** |
-| `send-gift` | Places a paid gift order, charged the gift's price for each recipient it can ship to. A gift can be cancelled only in the hour after it's placed; after that it goes to the gift partner. | **Allow orders via MCP** and the Business plan |
+| `send-gift` | Places a paid gift order, charged the gift's price for each recipient it can ship to. A gift can be cancelled only in the hour after it's placed; after that it goes to the gift partner. | **Allow orders via MCP**, and a card on file on the free plan |
 | `set-campaign-active` | Turning a campaign on authorizes every send it makes on its schedule, with no further preview. Pausing one is always allowed. | **Allow orders via MCP** to turn on |
 | `preview-order`, `add-recipient`, `add-recipients` | Buys an address lookup for each recipient given an email address but no street address. With full addresses they charge nothing. | **Allow lead purchases via MCP** for lookups |
 | `buy-targeted-leads` | Buys up to 100 Targeted Leads once, charged for each lead added to the list. | **Allow lead purchases via MCP** |
