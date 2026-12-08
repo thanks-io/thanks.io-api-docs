@@ -5,7 +5,7 @@ description: "Send a gift in place of a mail piece, with a handwritten note, an 
 
 # Overview
 
-A gift is something thanks.io sends in place of a mail piece, such as a box of cookies. There is no design to choose: you pick a gift and add what it takes - for a box of cookies, a short note the gift maker writes by hand. Each recipient gets one gift.
+A gift is something thanks.io sends in place of a mail piece, such as a box of cookies. There is no design to choose: you pick a gift and add what it takes - for a box of cookies, a short note the gift partner writes by hand. Each recipient gets one gift.
 
 Gifts are sent through their own endpoints, not the Send Mailer endpoints:
 
@@ -19,7 +19,8 @@ Gifts are sent through their own endpoints, not the Send Mailer endpoints:
 
 - Gifts need the Business plan or higher. `GET /gifts` returns `can_send_gifts` for your account.
 - A gift is charged its full price, shipping included, for each recipient it can ship to.
-- **A gift can't be cancelled once it goes to the gift maker**, shortly after you place the order. Always estimate first.
+- **You have one hour after a gift order is placed to cancel it.** After that it goes to our gift partner and can't be cancelled or changed. Always estimate first.
+- Gifts are made and shipped by an independent vendor, who is responsible for their quality, food safety, and allergen information. See the [gift terms](https://thanks.io/terms#gifts).
 
 ## Where Gifts Ship
 
@@ -31,7 +32,7 @@ Each gift's `personalization.type` says what to send with it:
 
 | Type | Send | Notes |
 | --- | --- | --- |
-| `note` | `message` and `signed_by` | A short note the gift maker writes by hand. See [The Note](#the-note). |
+| `note` | `message` and `signed_by` | A short note the gift partner writes by hand. See [The Note](#the-note). |
 | `image` | `image_url` | A public `https://` link to an image in one of the gift's `formats`. |
 | `none` | Neither | The gift goes as it is. |
 
@@ -70,4 +71,4 @@ When `data.can_send` is `true`, send the same body to `POST /send/gift`. You can
 
 ## Tracking
 
-A gift order is an order like any other: `GET /orders/{orderId}/track` and the [order item status webhook](/api-reference/endpoint/webhook-events/order-item-status-change) report each gift's progress (Processing, Shipped, Delivered). Gift order item events also carry `order_item.carrier`, `order_item.tracking_number` and `order_item.tracking_url` once the gift has shipped.
+A gift order is an order like any other: `GET /orders/{orderId}/track` and the [order item status webhook](/api-reference/endpoint/webhook-events/order-item-status-change) report each gift's progress (Processing, Shipped, Delivered). Gift order item events also carry `order_item.carrier`, `order_item.tracking_number`, `order_item.tracking_url` and `order_item.estimated_delivery_date` (the carrier's estimated delivery date, or `null` until it gives one) once the gift has shipped. `GET /orders/{orderId}/items` returns the same as a `shipment` object on each gift item. Gifts ship within 2 business days of the order.

@@ -193,6 +193,12 @@
             "description": "Gift orders only.",
             "example": "https://www.ups.com/track?tracknum=1Z999AA10123456784"
           },
+          "order_item.estimated_delivery_date": {
+            "type": ["string", "null"],
+            "format": "date",
+            "description": "Gift orders only: the carrier's estimated delivery date once the gift has shipped, or `null` until the carrier gives one.",
+            "example": "2026-12-09"
+          },
           "order_item.failure": {
             "type": ["string", "null"],
             "example": null
@@ -692,9 +698,34 @@
               }
             }
           },
+          "shipment": {
+            "type": ["object", "null"],
+            "description": "Gift orders only: the parcel's carrier, tracking and estimated delivery. Each value is `null` until the gift has shipped. Absent on every other order type.",
+            "properties": {
+              "carrier": {
+                "type": ["string", "null"],
+                "example": "UPS"
+              },
+              "tracking_number": {
+                "type": ["string", "null"],
+                "example": "1Z999AA10123456784"
+              },
+              "tracking_url": {
+                "type": ["string", "null"],
+                "format": "uri",
+                "example": "https://www.ups.com/track?tracknum=1Z999AA10123456784"
+              },
+              "estimated_delivery_date": {
+                "type": ["string", "null"],
+                "format": "date",
+                "description": "The carrier's estimated delivery date, or `null` until the carrier gives one. The carrier can revise it while the gift is in transit.",
+                "example": "2026-12-09"
+              }
+            }
+          },
           "preview": {
             "type": "object",
-            "description": "The rendered proof of this recipient's piece, personalized with their name, address and custom fields. Each value is `null` until the piece has been rendered, which happens shortly after the order is placed, and stays `null` for a piece that failed before rendering. Absent on gift card orders: the rendered card carries the redemption code, so it is never returned.",
+            "description": "The rendered proof of this recipient's piece, personalized with their name, address and custom fields. Each value is `null` until the piece has been rendered, which happens shortly after the order is placed, and stays `null` for a piece that failed before rendering. Absent on gift card orders, because the rendered card carries the redemption code, and on gift orders, which have nothing printed.",
             "properties": {
               "front": {
                 "type": ["string", "null"],
@@ -2240,7 +2271,7 @@
               {
                 "type": "object",
                 "title": "Note",
-                "description": "Send `message` and `signed_by`. The gift maker writes the note by hand.",
+                "description": "Send `message` and `signed_by`. The gift partner writes the note by hand.",
                 "properties": {
                   "type": {
                     "type": "string",
@@ -2559,7 +2590,7 @@
           },
           "authorization_total": {
             "type": "integer",
-            "description": "Amount charged in cents, for the recipients the gift can ship to. Recipients the gift maker refuses are refunded when the order settles.",
+            "description": "Amount charged in cents, for the recipients the gift can ship to. Recipients the gift partner refuses are refunded when the order settles.",
             "example": 4900
           },
           "test_mode": {
@@ -9119,7 +9150,7 @@
         ],
         "operationId": "sendGift",
         "summary": "Send Gift",
-        "description": "Send a gift with whatever it takes (a handwritten note, an image, or nothing) to each recipient. **A gift cannot be cancelled once it goes to the gift maker**: the only window is the order's review delay. Requires the Business plan or higher.",
+        "description": "Send a gift with whatever it takes (a handwritten note, an image, or nothing) to each recipient. **You have one hour after a gift order is placed to cancel it** (the account's order review window). After that it goes to our gift partner and cannot be cancelled or changed. Requires the Business plan or higher.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -10834,6 +10865,11 @@
                               "description": "Number of items printed",
                               "example": 1
                             },
+                            "shipped": {
+                              "type": "integer",
+                              "description": "Number of gift items shipped by the gift partner. Always 0 for mail",
+                              "example": 0
+                            },
                             "in_transit": {
                               "type": "integer",
                               "description": "Number of items in transit",
@@ -10963,6 +10999,7 @@
                       "delivered": 0,
                       "processing": 0,
                       "printed": 1,
+                      "shipped": 0,
                       "in_transit": 0,
                       "in_local_area": 0,
                       "processed_for_delivery": 0,
