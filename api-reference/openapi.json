@@ -5119,7 +5119,7 @@
                       },
                       "pdf_only_url": {
                         "type": "string",
-                        "description": "URL to PDF file to use for entire mailer.  If this is specified, no cover letter is generated. Do not include the recipient's address in your PDF: thanks.io prints each recipient's name and address in the upper-left area of page 1, where it shows through the envelope window. Leave that area blank; an address already in the PDF is printed over.",
+                        "description": "URL to PDF file to use for entire mailer.  If this is specified, no cover letter is generated. Do not include the recipient's address in your PDF: thanks.io prints each recipient's name and address in the top-left corner of page 1, where it shows through the envelope window. Leave that corner blank: from the left edge to 5.5 in (396 pt) across, and from the top down to 3.75 in (270 pt). The return address prints near the top of that corner, and from 1.55 in to 3.53 in down a solid white box is printed with the recipient's address and USPS barcode, covering anything there, including an address already in the PDF. Start body text at 3.75 in or lower, or to the right of 5.5 in.",
                         "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
                       }
                     }
@@ -6333,7 +6333,7 @@
                       },
                       "pdf_only_url": {
                         "type": "string",
-                        "description": "URL to PDF file to use for entire mailer.  If this is specified, no cover letter is generated. Do not include the recipient's address in your PDF: thanks.io prints each recipient's name and address in the upper-left area of page 1, where it shows through the envelope window. Leave that area blank; an address already in the PDF is printed over.",
+                        "description": "URL to PDF file to use for entire mailer.  If this is specified, no cover letter is generated. Do not include the recipient's address in your PDF: thanks.io prints each recipient's name and address in the top-left corner of page 1, where it shows through the envelope window. Leave that corner blank: from the left edge to 5.5 in (396 pt) across, and from the top down to 3.75 in (270 pt). The return address prints near the top of that corner, and from 1.55 in to 3.53 in down a solid white box is printed with the recipient's address and USPS barcode, covering anything there, including an address already in the PDF. Start body text at 3.75 in or lower, or to the right of 5.5 in.",
                         "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
                       }
                     }
