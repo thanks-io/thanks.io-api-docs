@@ -2730,6 +2730,227 @@
           }
         }
       },
+      "send-draft-return-url": {
+        "type": "string",
+        "format": "uri",
+        "maxLength": 2048,
+        "description": "Optional. An `https://` link back to your app. After the customer places the order, the confirmation screen shows a \"Back to\" button with your app's name that opens this link.",
+        "example": "https://app.example.com/campaigns/42"
+      },
+      "send-draft-estimate": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Mailer type that was priced. A 6x9 postcard is reported as `postcard6x9` and a 6x11 postcard as `postcard6x11`; `postcard` means 4x6.",
+            "enum": [
+              "postcard",
+              "postcard6x9",
+              "postcard6x11",
+              "letter",
+              "windowlessletter",
+              "notecard",
+              "magnacard",
+              "giftcard"
+            ],
+            "example": "postcard"
+          },
+          "size": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Postcard size that was priced. `null` for other mailer types.",
+            "example": "4x6"
+          },
+          "total_recipients": {
+            "type": "integer",
+            "description": "Number of pieces the order would mail.",
+            "example": 2
+          },
+          "recipients": {
+            "type": "object",
+            "description": "`total_recipients` split by destination.",
+            "properties": {
+              "united_states": {
+                "type": "integer",
+                "example": 2
+              },
+              "international": {
+                "type": "integer",
+                "example": 0
+              }
+            }
+          },
+          "pending_email_lookups": {
+            "type": "integer",
+            "description": "Recipients sent with an email address but no mailing address. The estimate does not run the email-to-address lookup, so they are priced as if an address is found. Any whose address can't be found when you send are not mailed or charged.",
+            "example": 0
+          },
+          "costs_in_cents": {
+            "type": "object",
+            "description": "Breakdown of the total, in cents.",
+            "properties": {
+              "united_states": {
+                "type": "integer",
+                "description": "Printing and postage for US pieces.",
+                "example": 236
+              },
+              "international": {
+                "type": "integer",
+                "description": "Printing and postage for international pieces.",
+                "example": 0
+              },
+              "additional_pages": {
+                "type": "integer",
+                "description": "Additional letter pages, priced per page. `0` for other mailer types.",
+                "example": 0
+              },
+              "giftcard_face_value": {
+                "type": "integer",
+                "description": "Combined face value of every gift card in the order. `0` for other mailer types.",
+                "example": 0
+              },
+              "grand_total": {
+                "type": "integer",
+                "description": "Everything except gift card face value. This can include fees not broken out above, such as radius search records.",
+                "example": 236
+              }
+            }
+          },
+          "total_cost_in_cents": {
+            "type": "integer",
+            "description": "The order total: `grand_total` plus `giftcard_face_value`. For every mailer type except gift cards, this is what the same request is charged when you send it. See Estimate Giftcard for how gift card face value is billed.",
+            "example": 236
+          },
+          "total_cost": {
+            "type": "string",
+            "description": "`total_cost_in_cents` formatted in dollars.",
+            "example": "$2.36"
+          },
+          "test_mode": {
+            "type": "boolean",
+            "description": "`true` if API Test Mode is on for your account. The estimate always quotes your real rates, while a send in test mode is not charged.",
+            "example": false
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Plain-language caveats about anything that could make the real charge differ, such as email-only recipients or a PDF whose pages could not be counted. Empty when there are none.",
+            "example": []
+          }
+        },
+        "description": "What the send costs as prepared, priced the same way as the Order Estimates endpoints. The customer's balance isn't included: they pay in the dashboard. The price can change if the customer edits the send before placing it."
+      },
+      "send-draft-created": {
+        "type": "object",
+        "title": "Send Draft Created",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The send draft's ID. Use it with Get Send Draft.",
+                "example": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "ordered",
+                  "expired"
+                ],
+                "description": "`pending`: waiting for the customer to review and place it. `ordered`: the customer placed the order. `expired`: not placed within 7 days, and can no longer be placed.",
+                "example": "pending"
+              },
+              "review_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Where to send the customer. Signed in, it opens the send in their dashboard on the Review step, ready to check and place.",
+                "example": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the draft expires: 7 days after it was created. After this it can't be placed.",
+                "example": "2026-12-16T15:04:05+00:00"
+              },
+              "estimate": {
+                "$ref": "#/components/schemas/send-draft-estimate"
+              }
+            }
+          }
+        }
+      },
+      "send-draft": {
+        "type": "object",
+        "title": "Send Draft",
+        "properties": {
+          "message": {
+            "type": "string",
+            "example": "OK"
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid",
+                "description": "The send draft's ID. Use it with Get Send Draft.",
+                "example": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40"
+              },
+              "type": {
+                "type": "string",
+                "description": "Mailer type of the prepared send. A 6x9 postcard is `postcard6x9` and a 6x11 postcard `postcard6x11`; `postcard` means 4x6.",
+                "example": "postcard"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "ordered",
+                  "expired"
+                ],
+                "description": "`pending`: waiting for the customer to review and place it. `ordered`: the customer placed the order. `expired`: not placed within 7 days, and can no longer be placed.",
+                "example": "pending"
+              },
+              "order_id": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "description": "The order the customer placed from this draft, once `status` is `ordered`; otherwise `null`. Follow it with the Orders endpoints and order webhooks.",
+                "example": null
+              },
+              "review_url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Where to send the customer. Signed in, it opens the send in their dashboard on the Review step, ready to check and place.",
+                "example": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40"
+              },
+              "expires_at": {
+                "type": "string",
+                "format": "date-time",
+                "description": "When the draft expires: 7 days after it was created. After this it can't be placed.",
+                "example": "2026-12-16T15:04:05+00:00"
+              },
+              "created_at": {
+                "type": "string",
+                "format": "date-time",
+                "example": "2026-12-09T15:04:05+00:00"
+              }
+            }
+          }
+        }
+      },
       "send-mailer-base": {
         "type": "object",
         "properties": {
@@ -3294,6 +3515,9 @@
     },
     {
       "name": "Order Estimates"
+    },
+    {
+      "name": "Send Drafts"
     },
     {
       "name": "Orders"
@@ -7525,6 +7749,1114 @@
           },
           "422": {
             "description": "Validation failed on the request body, exactly as it would on the matching send."
+          }
+        }
+      }
+    },
+    "/send-drafts/postcard": {
+      "post": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Prepare Postcard",
+        "description": "Prepare a postcard for the customer to review and pay for in their thanks.io dashboard, instead of placing it. Nothing is charged, printed, or mailed. The response returns a `review_url`: send the customer there to check the send, change it if they like, and place the order.\n\nTakes the same request body, and is validated the same way, as Send Postcard, plus an optional `return_url`. On a draft:\n\n- Every inline recipient needs a postal address (`address` and `postal_code`). The email-to-address lookup isn't available.\n- At most 2,000 inline `recipients`. For larger sends, use a mailing list (`mailing_list_ids`). Either recipients or a mailing list is required.\n- These fields are refused with a `422`: `radius_search`, `schedule_for`, `preview`, `verify`, `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`, `swap_to_user_id`, `notification_email`, `notification_phone`, `notification_message`, `email_cc`. Sent as `false`, `0`, or empty, they are accepted and ignored.\n\nA draft expires after 7 days and places at most one order. See [Send Drafts](/api-reference/send-drafts-usage).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/send-mailer-base"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "creative_id": {
+                        "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
+                      "image_template_id": {
+                        "type": "integer",
+                        "description": "ID of image template to use for front of postcard. Use a template of the matching type: `postcard` for 4x6, `postcard6x9` for 6x9, `postcard6x11` for 6x11. A 6x9 send also accepts a `postcard` template. Required if front_image_url is not specified.",
+                        "example": 6
+                      },
+                      "front_image_url": {
+                        "type": "string",
+                        "description": "URL to image to use for front of postcard. Must be 1875px by 1275px for 4x6 postcards, 2738px by 1838px for 6x9 postcards, or 3337px by 1777px for 6x11 postcards. Required if image_template_id is not specified.",
+                        "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Handwritten message content used for content on back of postcard.",
+                        "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
+                      },
+                      "message_template_id": {
+                        "type": "integer",
+                        "description": "ID of message template to use for content on back of postcard. Use a template of the matching type: `postcard` for 4x6, `postcard6x9` for 6x9, `postcard6x11` for 6x11. A 6x9 send also accepts a `postcard` template.",
+                        "example": 12
+                      },
+                      "use_custom_background": {
+                        "type": "boolean",
+                        "description": "Use custom background image. This can be used to turn off the default background image.",
+                        "default": false
+                      },
+                      "custom_background_image": {
+                        "type": "string",
+                        "description": "URL to custom background image to use for back of postcard.  This image will be placed behind the handwritten message.  Must be 1875px by 1275px for 4x6 postcards, 2738px by 1838px for 6x9 postcards, or 3337px by 1777px for 6x11 postcards.",
+                        "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
+                      },
+                      "qrcode_url": {
+                        "type": "string",
+                        "description": "URL to Autogenerate QR Code on back of postcard. If not specified, account default QR code URL will be used.",
+                        "example": "https://www.google.com"
+                      },
+                      "size": {
+                        "type": "string",
+                        "description": "Size of the postcard. A 6x9 postcard is placed as a `postcard6x9` order and a 6x11 postcard as a `postcard6x11` order.",
+                        "default": "4x6",
+                        "enum": [
+                          "4x6",
+                          "6x9",
+                          "6x11"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "return_url": {
+                        "$ref": "#/components/schemas/send-draft-return-url"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "4x6 w/ Image URL/Recipients": {
+                  "summary": "4x6 Postcard with Custom Image and Recipients",
+                  "description": "Example of preparing a 4x6 postcard using a custom front image URL, handwritten message, and an array of recipients with custom fields.",
+                  "value": {
+                    "size": "4x6",
+                    "front_image_url": "https://cdn.thanks.io/letter-backgrounds/bg0.png",
+                    "message": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!",
+                    "handwriting_style_id": 4,
+                    "recipients": [
+                      {
+                        "name": "Current Resident",
+                        "address": "123 Main Street",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US",
+                        "custom1": "Example Custom 1",
+                        "custom2": "Example Custom 2",
+                        "custom3": "Example Custom 3",
+                        "custom4": "Example Custom 4"
+                      },
+                      {
+                        "name": "Jane Doe",
+                        "address": "456 Another St",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US"
+                      }
+                    ],
+                    "return_url": "https://app.example.com/campaigns/42"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The send draft was created. Nothing was charged and no order was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft-created"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "status": "pending",
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "estimate": {
+                      "type": "postcard",
+                      "size": "4x6",
+                      "total_recipients": 2,
+                      "recipients": {
+                        "united_states": 2,
+                        "international": 0
+                      },
+                      "pending_email_lookups": 0,
+                      "costs_in_cents": {
+                        "united_states": 236,
+                        "international": 0,
+                        "additional_pages": 0,
+                        "giftcard_face_value": 0,
+                        "grand_total": 236
+                      },
+                      "total_cost_in_cents": 236,
+                      "total_cost": "$2.36",
+                      "test_mode": false,
+                      "notes": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "description": "Validation failed: anything the matching send would reject, a field a draft doesn't support, a recipient without a postal address, or more than 2,000 inline recipients.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "schedule_for: Not supported on a send draft.",
+                  "errors": {
+                    "schedule_for": [
+                      "schedule_for: Not supported on a send draft."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Up to 60 send drafts can be created per minute."
+          }
+        }
+      }
+    },
+    "/send-drafts/windowedletter": {
+      "post": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Prepare Windowed Letter",
+        "description": "Prepare a windowed letter for the customer to review and pay for in their thanks.io dashboard, instead of placing it. Nothing is charged, printed, or mailed. The response returns a `review_url`: send the customer there to check the send, change it if they like, and place the order.\n\nTakes the same request body, and is validated the same way, as Send Windowed Letter, plus an optional `return_url`. On a draft:\n\n- Every inline recipient needs a postal address (`address` and `postal_code`). The email-to-address lookup isn't available.\n- At most 2,000 inline `recipients`. For larger sends, use a mailing list (`mailing_list_ids`). Either recipients or a mailing list is required.\n- These fields are refused with a `422`: `radius_search`, `schedule_for`, `preview`, `verify`, `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`, `swap_to_user_id`, `notification_email`, `notification_phone`, `notification_message`, `email_cc`. Sent as `false`, `0`, or empty, they are accepted and ignored.\n\nA draft expires after 7 days and places at most one order. See [Send Drafts](/api-reference/send-drafts-usage).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/send-mailer-base"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "creative_id": {
+                        "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "image_template_id": {
+                        "type": "integer",
+                        "description": "ID of image template to use for the background of the cover letter. If neither image_template_id nor front_image_url is specified, a blank background will be used.",
+                        "example": 6
+                      },
+                      "front_image_url": {
+                        "type": "string",
+                        "description": "URL to image to use for the background of the cover letter. If neither image_template_id nor front_image_url is specified, a blank background will be used.",
+                        "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Handwritten message content used for cover letter.",
+                        "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
+                      },
+                      "message_template_id": {
+                        "type": "integer",
+                        "description": "ID of message template to use for cover letter.",
+                        "example": 12
+                      },
+                      "qrcode_url": {
+                        "type": "string",
+                        "description": "URL to Autogenerate QR Code on cover letter.",
+                        "example": "https://www.google.com"
+                      },
+                      "additional_pages_url": {
+                        "type": "string",
+                        "description": "URL to additional pages to include with the cover letter.",
+                        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+                      },
+                      "pdf_only_url": {
+                        "type": "string",
+                        "description": "URL to PDF file to use for entire mailer.  If this is specified, no cover letter is generated. Do not include the recipient's address in your PDF: thanks.io prints each recipient's name and address in the top-left corner of page 1, where it shows through the envelope window. Leave that corner blank: from the left edge to 5.5 in (396 pt) across, and from the top down to 3.75 in (270 pt). The return address prints near the top of that corner, and from 1.55 in to 3.53 in down a solid white box is printed with the recipient's address and USPS barcode, covering anything there, including an address already in the PDF. Start body text at 3.75 in or lower, or to the right of 5.5 in.",
+                        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "return_url": {
+                        "$ref": "#/components/schemas/send-draft-return-url"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "Image URL & Recipients": {
+                  "summary": "Windowed Letter with Custom Image and Recipients",
+                  "description": "Example of preparing a windowed letter using a custom front image URL, handwritten message, and an array of recipients with custom fields.",
+                  "value": {
+                    "front_image_url": "https://cdn.thanks.io/letter-backgrounds/bg0.png",
+                    "message": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!",
+                    "recipients": [
+                      {
+                        "name": "Current Resident",
+                        "address": "123 Main Street",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US",
+                        "custom1": "Example Custom 1",
+                        "custom2": "Example Custom 2",
+                        "custom3": "Example Custom 3",
+                        "custom4": "Example Custom 4"
+                      },
+                      {
+                        "name": "Jane Doe",
+                        "address": "456 Another St",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US"
+                      }
+                    ],
+                    "return_url": "https://app.example.com/campaigns/42"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The send draft was created. Nothing was charged and no order was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft-created"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "status": "pending",
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "estimate": {
+                      "type": "letter",
+                      "size": null,
+                      "total_recipients": 2,
+                      "recipients": {
+                        "united_states": 2,
+                        "international": 0
+                      },
+                      "pending_email_lookups": 0,
+                      "costs_in_cents": {
+                        "united_states": 236,
+                        "international": 0,
+                        "additional_pages": 0,
+                        "giftcard_face_value": 0,
+                        "grand_total": 236
+                      },
+                      "total_cost_in_cents": 236,
+                      "total_cost": "$2.36",
+                      "test_mode": false,
+                      "notes": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "description": "Validation failed: anything the matching send would reject, a field a draft doesn't support, a recipient without a postal address, or more than 2,000 inline recipients.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "schedule_for: Not supported on a send draft.",
+                  "errors": {
+                    "schedule_for": [
+                      "schedule_for: Not supported on a send draft."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Up to 60 send drafts can be created per minute."
+          }
+        }
+      }
+    },
+    "/send-drafts/windowlessletter": {
+      "post": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Prepare Windowless Letter",
+        "description": "Prepare a windowless letter for the customer to review and pay for in their thanks.io dashboard, instead of placing it. Nothing is charged, printed, or mailed. The response returns a `review_url`: send the customer there to check the send, change it if they like, and place the order.\n\nTakes the same request body, and is validated the same way, as Send Windowless Letter, plus an optional `return_url`. On a draft:\n\n- Every inline recipient needs a postal address (`address` and `postal_code`). The email-to-address lookup isn't available.\n- At most 2,000 inline `recipients`. For larger sends, use a mailing list (`mailing_list_ids`). Either recipients or a mailing list is required.\n- These fields are refused with a `422`: `radius_search`, `schedule_for`, `preview`, `verify`, `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`, `swap_to_user_id`, `notification_email`, `notification_phone`, `notification_message`, `email_cc`. Sent as `false`, `0`, or empty, they are accepted and ignored.\n\nA draft expires after 7 days and places at most one order. See [Send Drafts](/api-reference/send-drafts-usage).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/send-mailer-base"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "creative_id": {
+                        "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "image_template_id": {
+                        "type": "integer",
+                        "description": "ID of image template to use for the background of the cover letter. If neither image_template_id nor front_image_url is specified, a blank background will be used.",
+                        "example": 6
+                      },
+                      "front_image_url": {
+                        "type": "string",
+                        "description": "URL to image to use for the background of the cover letter. If neither image_template_id nor front_image_url is specified, a blank background will be used.",
+                        "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Handwritten message content used for cover letter.",
+                        "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
+                      },
+                      "message_template_id": {
+                        "type": "integer",
+                        "description": "ID of message template to use for cover letter.",
+                        "example": 12
+                      },
+                      "qrcode_url": {
+                        "type": "string",
+                        "description": "URL to Autogenerate QR Code on cover letter.",
+                        "example": "https://www.google.com"
+                      },
+                      "additional_pages_url": {
+                        "type": "string",
+                        "description": "URL to additional pages to include with the cover letter.",
+                        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+                      },
+                      "pdf_only_url": {
+                        "type": "string",
+                        "description": "URL to PDF file to use for entire mailer.  If this is specified, no cover letter is generated. The recipient's address is printed on the envelope, so do not include it in your PDF; the full page is available for your content.",
+                        "example": "https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "return_url": {
+                        "$ref": "#/components/schemas/send-draft-return-url"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "Image URL & Recipients": {
+                  "summary": "Windowless Letter with Custom Image and Recipients",
+                  "description": "Example of preparing a windowless letter using a custom front image URL, handwritten message, and an array of recipients with custom fields.",
+                  "value": {
+                    "front_image_url": "https://cdn.thanks.io/letter-backgrounds/bg0.png",
+                    "message": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!",
+                    "handwriting_style_id": 4,
+                    "recipients": [
+                      {
+                        "name": "Current Resident",
+                        "address": "123 Main Street",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US",
+                        "custom1": "Example Custom 1",
+                        "custom2": "Example Custom 2",
+                        "custom3": "Example Custom 3",
+                        "custom4": "Example Custom 4"
+                      },
+                      {
+                        "name": "Jane Doe",
+                        "address": "456 Another St",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US"
+                      }
+                    ],
+                    "return_url": "https://app.example.com/campaigns/42"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The send draft was created. Nothing was charged and no order was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft-created"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "status": "pending",
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "estimate": {
+                      "type": "windowlessletter",
+                      "size": null,
+                      "total_recipients": 2,
+                      "recipients": {
+                        "united_states": 2,
+                        "international": 0
+                      },
+                      "pending_email_lookups": 0,
+                      "costs_in_cents": {
+                        "united_states": 236,
+                        "international": 0,
+                        "additional_pages": 0,
+                        "giftcard_face_value": 0,
+                        "grand_total": 236
+                      },
+                      "total_cost_in_cents": 236,
+                      "total_cost": "$2.36",
+                      "test_mode": false,
+                      "notes": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "description": "Validation failed: anything the matching send would reject, a field a draft doesn't support, a recipient without a postal address, or more than 2,000 inline recipients.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "schedule_for: Not supported on a send draft.",
+                  "errors": {
+                    "schedule_for": [
+                      "schedule_for: Not supported on a send draft."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Up to 60 send drafts can be created per minute."
+          }
+        }
+      }
+    },
+    "/send-drafts/notecard": {
+      "post": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Prepare Notecard",
+        "description": "Prepare a notecard for the customer to review and pay for in their thanks.io dashboard, instead of placing it. Nothing is charged, printed, or mailed. The response returns a `review_url`: send the customer there to check the send, change it if they like, and place the order.\n\nTakes the same request body, and is validated the same way, as Send Notecard, plus an optional `return_url`. On a draft:\n\n- Every inline recipient needs a postal address (`address` and `postal_code`). The email-to-address lookup isn't available.\n- At most 2,000 inline `recipients`. For larger sends, use a mailing list (`mailing_list_ids`). Either recipients or a mailing list is required.\n- These fields are refused with a `422`: `radius_search`, `schedule_for`, `preview`, `verify`, `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`, `swap_to_user_id`, `notification_email`, `notification_phone`, `notification_message`, `email_cc`. Sent as `false`, `0`, or empty, they are accepted and ignored.\n\nA draft expires after 7 days and places at most one order. See [Send Drafts](/api-reference/send-drafts-usage).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/send-mailer-base"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "creative_id": {
+                        "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
+                      "image_template_id": {
+                        "type": "integer",
+                        "description": "ID of image template to use for the exterior of the notecard.   Required if not front_image_url is specified.",
+                        "example": 6
+                      },
+                      "front_image_url": {
+                        "type": "string",
+                        "description": "URL to image to use for the exterior of the notecard. Required if image_template_id is not specified.",
+                        "example": "https://cdn.thanks.io/notecard-inspirations/note1.png"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Handwritten message content to use for interior of notecard.",
+                        "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
+                      },
+                      "message_template_id": {
+                        "type": "integer",
+                        "description": "ID of message template to use for interior of notecard.",
+                        "example": 12
+                      },
+                      "use_custom_background": {
+                        "type": "boolean",
+                        "description": "Use custom interior background image. This can be used to turn off the default background image.",
+                        "default": false
+                      },
+                      "custom_background_image": {
+                        "type": "string",
+                        "description": "URL to custom background image to use for interior of notecard.  This image will be placed behind the handwritten message.  Must be 1650px by 2475px.",
+                        "example": "https://s3.amazonaws.com/content.thanks.io/templates/branding-builder-images/c09d39aadfc-3701d4467b8/44e9a510-78cb-11f0-a77d-dd13e72edce5.png"
+                      },
+                      "qrcode_url": {
+                        "type": "string",
+                        "description": "URL to Autogenerate QR Code in interior of notecard.",
+                        "example": "https://www.google.com"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "return_url": {
+                        "$ref": "#/components/schemas/send-draft-return-url"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "Image URL & Recipients": {
+                  "summary": "Notecard with Custom Image and Recipients",
+                  "description": "Example of preparing a notecard using a custom front image URL, handwritten message, and an array of recipients with custom fields.",
+                  "value": {
+                    "front_image_url": "https://cdn.thanks.io/notecard-inspirations/note1.png",
+                    "message": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!",
+                    "handwriting_style_id": 4,
+                    "recipients": [
+                      {
+                        "name": "Current Resident",
+                        "address": "123 Main Street",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US",
+                        "custom1": "Example Custom 1",
+                        "custom2": "Example Custom 2",
+                        "custom3": "Example Custom 3",
+                        "custom4": "Example Custom 4"
+                      },
+                      {
+                        "name": "Jane Doe",
+                        "address": "456 Another St",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US"
+                      }
+                    ],
+                    "return_url": "https://app.example.com/campaigns/42"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The send draft was created. Nothing was charged and no order was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft-created"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "status": "pending",
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "estimate": {
+                      "type": "notecard",
+                      "size": null,
+                      "total_recipients": 2,
+                      "recipients": {
+                        "united_states": 2,
+                        "international": 0
+                      },
+                      "pending_email_lookups": 0,
+                      "costs_in_cents": {
+                        "united_states": 236,
+                        "international": 0,
+                        "additional_pages": 0,
+                        "giftcard_face_value": 0,
+                        "grand_total": 236
+                      },
+                      "total_cost_in_cents": 236,
+                      "total_cost": "$2.36",
+                      "test_mode": false,
+                      "notes": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "description": "Validation failed: anything the matching send would reject, a field a draft doesn't support, a recipient without a postal address, or more than 2,000 inline recipients.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "schedule_for: Not supported on a send draft.",
+                  "errors": {
+                    "schedule_for": [
+                      "schedule_for: Not supported on a send draft."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Up to 60 send drafts can be created per minute."
+          }
+        }
+      }
+    },
+    "/send-drafts/magnacard": {
+      "post": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Prepare Magnacard",
+        "description": "Prepare a Magnacard for the customer to review and pay for in their thanks.io dashboard, instead of placing it. Nothing is charged, printed, or mailed. The response returns a `review_url`: send the customer there to check the send, change it if they like, and place the order.\n\nTakes the same request body, and is validated the same way, as Send Magnacard, plus an optional `return_url`. On a draft:\n\n- Every inline recipient needs a postal address (`address` and `postal_code`). The email-to-address lookup isn't available.\n- At most 2,000 inline `recipients`. For larger sends, use a mailing list (`mailing_list_ids`). Either recipients or a mailing list is required.\n- These fields are refused with a `422`: `radius_search`, `schedule_for`, `preview`, `verify`, `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`, `swap_to_user_id`, `notification_email`, `notification_phone`, `notification_message`, `email_cc`. Sent as `false`, `0`, or empty, they are accepted and ignored.\n\nA draft expires after 7 days and places at most one order. See [Send Drafts](/api-reference/send-drafts-usage).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/send-mailer-base"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "creative_id": {
+                        "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "background_html": {
+                        "$ref": "#/components/schemas/background-html"
+                      },
+                      "image_template_id": {
+                        "type": "integer",
+                        "description": "ID of image template to use for front of magnacard. Required if front_image_url is not specified.",
+                        "example": 6
+                      },
+                      "front_image_url": {
+                        "type": "string",
+                        "description": "URL to image to use for front of magnacard. Required if image_template_id is not specified.",
+                        "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Handwritten message content used for content on back of magnacard.",
+                        "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
+                      },
+                      "message_template_id": {
+                        "type": "integer",
+                        "description": "ID of message template to use for content on back of magnacard.",
+                        "example": 12
+                      },
+                      "use_custom_background": {
+                        "type": "boolean",
+                        "description": "Use custom background image. This can be used to turn off the default background image.",
+                        "default": false
+                      },
+                      "custom_background_image": {
+                        "type": "string",
+                        "description": "URL to custom background image to use for back of magnacard. This image will be placed behind the handwritten message. Must be 2588px by 1688px. Keep the right column clear for the magnet, address and postage.",
+                        "example": "https://cdn.thanks.io/letter-backgrounds/bg0.png"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "return_url": {
+                        "$ref": "#/components/schemas/send-draft-return-url"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "w/ Image URL/Recipients": {
+                  "summary": "Magnacard with Custom Image and Recipients",
+                  "description": "Example of preparing a magnacard using a custom front image URL, handwritten message, and an array of recipients with custom fields.",
+                  "value": {
+                    "front_image_url": "https://cdn.thanks.io/letter-backgrounds/bg0.png",
+                    "message": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!",
+                    "handwriting_style_id": 4,
+                    "recipients": [
+                      {
+                        "name": "Current Resident",
+                        "address": "123 Main Street",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US",
+                        "custom1": "Example Custom 1",
+                        "custom2": "Example Custom 2",
+                        "custom3": "Example Custom 3",
+                        "custom4": "Example Custom 4"
+                      },
+                      {
+                        "name": "Jane Doe",
+                        "address": "456 Another St",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US"
+                      }
+                    ],
+                    "return_url": "https://app.example.com/campaigns/42"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The send draft was created. Nothing was charged and no order was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft-created"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "status": "pending",
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "estimate": {
+                      "type": "magnacard",
+                      "size": null,
+                      "total_recipients": 2,
+                      "recipients": {
+                        "united_states": 2,
+                        "international": 0
+                      },
+                      "pending_email_lookups": 0,
+                      "costs_in_cents": {
+                        "united_states": 236,
+                        "international": 0,
+                        "additional_pages": 0,
+                        "giftcard_face_value": 0,
+                        "grand_total": 236
+                      },
+                      "total_cost_in_cents": 236,
+                      "total_cost": "$2.36",
+                      "test_mode": false,
+                      "notes": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "description": "Validation failed: anything the matching send would reject, a field a draft doesn't support, a recipient without a postal address, or more than 2,000 inline recipients.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "schedule_for: Not supported on a send draft.",
+                  "errors": {
+                    "schedule_for": [
+                      "schedule_for: Not supported on a send draft."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Up to 60 send drafts can be created per minute."
+          }
+        }
+      }
+    },
+    "/send-drafts/giftcard": {
+      "post": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Prepare Giftcard",
+        "description": "Prepare a giftcard for the customer to review and pay for in their thanks.io dashboard, instead of placing it. Nothing is charged, printed, or mailed. The response returns a `review_url`: send the customer there to check the send, change it if they like, and place the order.\n\nTakes the same request body, and is validated the same way, as Send Giftcard, plus an optional `return_url`. On a draft:\n\n- Every inline recipient needs a postal address (`address` and `postal_code`). The email-to-address lookup isn't available.\n- At most 2,000 inline `recipients`. For larger sends, use a mailing list (`mailing_list_ids`). Either recipients or a mailing list is required.\n- These fields are refused with a `422`: `radius_search`, `schedule_for`, `preview`, `verify`, `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`, `swap_to_user_id`, `notification_email`, `notification_phone`, `notification_message`, `email_cc`. Sent as `false`, `0`, or empty, they are accepted and ignored.\n\nA draft expires after 7 days and places at most one order. See [Send Drafts](/api-reference/send-drafts-usage).",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "allOf": [
+                  {
+                    "$ref": "#/components/schemas/send-mailer-base"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "creative_id": {
+                        "$ref": "#/components/schemas/creative-id"
+                      },
+                      "front_html": {
+                        "$ref": "#/components/schemas/front-html"
+                      },
+                      "image_template_id": {
+                        "type": "integer",
+                        "description": "ID of image template to use for the exterior of the giftcard.   Required if not front_image_url is specified.",
+                        "example": 6
+                      },
+                      "front_image_url": {
+                        "type": "string",
+                        "description": "URL to image to use for the exterior of the giftcard. Required if image_template_id is not specified.",
+                        "example": "https://cdn.thanks.io/notecard-inspirations/note1.png"
+                      },
+                      "message": {
+                        "type": "string",
+                        "description": "Handwritten message content to use for interior of giftcard.",
+                        "example": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!"
+                      },
+                      "message_template_id": {
+                        "type": "integer",
+                        "description": "ID of message template to use for interior of giftcard.",
+                        "example": 12
+                      },
+                      "giftcard_brand": {
+                        "type": "string",
+                        "description": "Brand of giftcard to use.  Must be one of the supported brands. The `/giftcard-brands` endpoint can be used to retrieve a list of supported brands. Leave this out when sending a `creative_id`: a gift card creative carries its own brand and amount, and passing this with it is rejected with a 422.",
+                        "example": "amazonus"
+                      },
+                      "giftcard_amount_in_cents": {
+                        "type": "integer",
+                        "description": "Amount of giftcard in cents.  The `/giftcard-brands` endpoint can be used to retrieve a list of supported amounts by brand. Leave this out when sending a `creative_id`: a gift card creative carries its own brand and amount, and passing this with it is rejected with a 422.",
+                        "example": 10000
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "return_url": {
+                        "$ref": "#/components/schemas/send-draft-return-url"
+                      }
+                    }
+                  }
+                ]
+              },
+              "examples": {
+                "Image URL & Recipients": {
+                  "summary": "Giftcard with Custom Image and Recipients",
+                  "description": "Example of preparing a giftcard using a custom front image URL, handwritten message, and an array of recipients with custom fields.",
+                  "value": {
+                    "front_image_url": "https://cdn.thanks.io/notecard-inspirations/note1.png",
+                    "message": "Hey %FIRST_NAME%!,\n\nTHANK YOU for allowing us the opportunity to HELP you with your plan!",
+                    "handwriting_style_id": 4,
+                    "giftcard_brand": "amazonus",
+                    "giftcard_amount_in_cents": 10000,
+                    "recipients": [
+                      {
+                        "name": "Current Resident",
+                        "address": "123 Main Street",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US",
+                        "custom1": "Example Custom 1",
+                        "custom2": "Example Custom 2",
+                        "custom3": "Example Custom 3",
+                        "custom4": "Example Custom 4"
+                      },
+                      {
+                        "name": "Jane Doe",
+                        "address": "456 Another St",
+                        "city": "Fake City",
+                        "province": "NY",
+                        "postal_code": "55555",
+                        "country": "US"
+                      }
+                    ],
+                    "return_url": "https://app.example.com/campaigns/42"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The send draft was created. Nothing was charged and no order was created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft-created"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "status": "pending",
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "estimate": {
+                      "type": "giftcard",
+                      "size": null,
+                      "total_recipients": 2,
+                      "recipients": {
+                        "united_states": 2,
+                        "international": 0
+                      },
+                      "pending_email_lookups": 0,
+                      "costs_in_cents": {
+                        "united_states": 236,
+                        "international": 0,
+                        "additional_pages": 0,
+                        "giftcard_face_value": 20000,
+                        "grand_total": 236
+                      },
+                      "total_cost_in_cents": 20236,
+                      "total_cost": "$202.36",
+                      "test_mode": false,
+                      "notes": []
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "422": {
+            "description": "Validation failed: anything the matching send would reject, a field a draft doesn't support, a recipient without a postal address, or more than 2,000 inline recipients.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "schedule_for: Not supported on a send draft.",
+                  "errors": {
+                    "schedule_for": [
+                      "schedule_for: Not supported on a send draft."
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests. Up to 60 send drafts can be created per minute."
+          }
+        }
+      }
+    },
+    "/send-drafts/{id}": {
+      "get": {
+        "tags": [
+          "Send Drafts"
+        ],
+        "summary": "Get Send Draft",
+        "description": "Where a send draft you created stands: still waiting for the customer, placed as an order, or expired. Once `status` is `ordered`, `order_id` names the order: follow it with the Orders endpoints and order webhooks as usual.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The send draft's ID, as returned when it was created.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The send draft.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/send-draft"
+                },
+                "example": {
+                  "message": "OK",
+                  "data": {
+                    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "type": "postcard",
+                    "status": "ordered",
+                    "order_id": 123456,
+                    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+                    "expires_at": "2026-12-16T15:04:05+00:00",
+                    "created_at": "2026-12-09T15:04:05+00:00"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "description": "No send draft with this ID on your account.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "message": "Send draft not found."
+                }
+              }
+            }
           }
         }
       }

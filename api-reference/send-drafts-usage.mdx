@@ -1,0 +1,116 @@
+---
+title: "Send Drafts"
+description: "Prepare a send through the API and hand it to the customer to review, change, and pay for in their thanks.io dashboard."
+---
+
+# Overview
+
+A send draft is a send your app prepares for a customer to place themselves. You build it with the same request body as a [Send Mailer](/api-reference/send-mailer-usage) endpoint, but nothing is charged, printed, or mailed. Instead, you get back a `review_url`. The customer opens it in their thanks.io dashboard, sees the send on the Review step with the design, message, and recipients filled in, can change anything, and places the order and pays for it there.
+
+| Endpoint | What it does |
+| --- | --- |
+| `POST /send-drafts/postcard` | Prepare a postcard |
+| `POST /send-drafts/windowedletter` | Prepare a letter in a windowed envelope |
+| `POST /send-drafts/windowlessletter` | Prepare a letter in a windowless envelope |
+| `POST /send-drafts/notecard` | Prepare a notecard |
+| `POST /send-drafts/giftcard` | Prepare a gift card mailer |
+| `POST /send-drafts/magnacard` | Prepare a Magnacard |
+| `GET /send-drafts/{id}` | Check whether the customer has placed it |
+
+Gifts can't be prepared as drafts.
+
+## When to Use a Draft
+
+Use `/send/*` when your app places orders itself and the account owner has already agreed to what is sent and charged.
+
+Use `/send-drafts/*` when the customer should approve and pay for each send. For example, a CRM or partner app that suggests a mailing to a contact list, or an assistant that designs a postcard for the customer to check before anything is mailed. Your app does the setup; the customer keeps the final say and the payment.
+
+## Before You Start
+
+- An API key or OAuth access token for the customer's account. See [Bearer Token](/authentication/bearer-token) and [OAuth](/authentication/oauth). When your app connects through OAuth, the customer sees your app's name on the prepared send.
+- The customer signs in to thanks.io to review the send, so the `review_url` is for them, not for anyone else.
+
+# The Flow
+
+1. **Create the draft.** Post the send to the matching `/send-drafts/*` endpoint. The `201` response returns the draft's `id`, its `status` (`pending`), the `review_url`, `expires_at`, and an `estimate` of what the send costs as prepared.
+2. **Send the customer to `review_url`.** Open it in their browser, link to it, or email it. Signed in, it opens the send on the Review step with a note that your app prepared it and that nothing is charged until they place the order.
+3. **The customer places the order.** They can go back to any step to change the design, message, or recipients first.
+4. **Follow the order.** Poll `GET /send-drafts/{id}` until `status` is `ordered`, then read `order_id`. From there, follow the order with the [Orders](/api-reference/endpoint/orders/list-orders) endpoints and [order webhooks](/webhooks/available/order-status-change) as you would any other order. Any `metadata` you set on the draft is carried onto the order, so webhook events for the order include it.
+
+## Example
+
+```bash
+curl -X POST https://api.thanks.io/api/v2/send-drafts/postcard \
+  -H "Authorization: Bearer $THANKS_IO_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "creative_id": 501,
+    "recipients": [
+      { "name": "Jane Doe", "address": "123 Main St", "city": "Austin", "province": "TX", "postal_code": "78701" }
+    ],
+    "metadata": { "crm_deal_id": "D-1042" },
+    "return_url": "https://app.example.com/campaigns/42"
+  }'
+```
+
+```json
+{
+  "message": "OK",
+  "data": {
+    "id": "9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+    "status": "pending",
+    "review_url": "https://dashboard.thanks.io/app/send?draft=9b2f6c1e-4a7d-4e0b-8f3a-2c5d1e7a9b40",
+    "expires_at": "2026-12-16T15:04:05+00:00",
+    "estimate": {
+      "type": "postcard",
+      "size": "4x6",
+      "total_recipients": 1,
+      "recipients": { "united_states": 1, "international": 0 },
+      "pending_email_lookups": 0,
+      "costs_in_cents": { "united_states": 118, "international": 0, "additional_pages": 0, "giftcard_face_value": 0, "grand_total": 118 },
+      "total_cost_in_cents": 118,
+      "total_cost": "$1.18",
+      "test_mode": false,
+      "notes": []
+    }
+  }
+}
+```
+
+The `estimate` has the same fields as the [Order Estimates](/api-reference/endpoint/estimate/estimate-postcard) response, without the account balance: the customer pays in the dashboard, so your app isn't told their balance. If the customer changes the send before placing it, the price they pay can differ.
+
+# Return URL
+
+Set `return_url` to an `https://` link (up to 2,048 characters) back to your app. After the customer places the order, the confirmation screen shows a button back to your app that opens this link.
+
+# Expiry and One Order per Draft
+
+- A draft expires 7 days after it is created (`expires_at`). An expired draft can't be placed; prepare the send again.
+- Each draft places at most one order. Opening the `review_url` again after the order is placed shows that it was already placed, with a link to the order.
+
+# Sub-Accounts
+
+To prepare a send for a sub-account, set `sub_account` as you would on a send. The customer must be working in that sub-account in the dashboard to place it; otherwise the review page asks them to switch and open the link again.
+
+# What a Draft Doesn't Accept
+
+A draft takes the same body as the matching send, with these differences:
+
+- **Every inline recipient needs a postal address.** `address` and `postal_code` are required on each recipient. The paid email-to-address lookup isn't available on drafts.
+- **Either recipients or a mailing list is required.** Use `mailing_list_ids` to send to saved mailing lists.
+- **These fields are refused** with a `422` and the message `<field>: Not supported on a send draft.`:
+  - `radius_search`
+  - `schedule_for`
+  - `preview` and `verify`
+  - `front_image_html_url`, `front_image_html_content`, `back_image_html_url`, `back_image_html_content`
+  - `swap_to_user_id`
+  - `notification_email`, `notification_phone`, `notification_message`, `email_cc`
+
+  A field sent as `false`, `0`, or empty is accepted and ignored, so a request builder shared with your `/send/*` calls doesn't need to drop them.
+
+`front_html` and `background_html` are accepted. They are rendered when the customer places the order.
+
+# Limits
+
+- At most **2,000 inline recipients** per draft. For larger sends, add the recipients to a mailing list and pass `mailing_list_ids`.
+- Up to **60 drafts per minute**. Requests over the limit get a `429`.

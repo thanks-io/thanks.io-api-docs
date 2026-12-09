@@ -5,6 +5,21 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="December 9" tags={["New Feature", "API"]} >
+
+## Let Connected Apps Prepare Sends for You to Review
+
+An app connected to your account can now prepare a send for you instead of placing it. Open the review link it gives you and the send opens on the **Review** step with the design, message and recipients filled in. Change anything you like, then place the order.
+
+- **Nothing charged until you place it:** a prepared send costs nothing and mails nothing until you place the order.
+- **One order, 7 days:** each prepared send places one order at most and expires after 7 days.
+- **Back to the app:** if the app gave a return link, a **Back to** button takes you there after you place the order.
+- **API:** use `POST /send-drafts/{type}` with the same fields as the matching send, then `GET /send-drafts/{id}` to check its status.
+
+See [Send Drafts](/api-reference/send-drafts-usage).
+
+</Update>
+
 <Update label="December 8" tags={["New Feature"]} >
 
 ## Send Real Gifts in Place of Mail

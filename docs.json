@@ -223,6 +223,20 @@
                 ]
               },
               {
+                "group": "Send Drafts",
+                "icon": "file-pen",
+                "pages": [
+                    "api-reference/send-drafts-usage",
+                    "api-reference/endpoint/send-drafts/prepare-postcard",
+                    "api-reference/endpoint/send-drafts/prepare-windowed-letter",
+                    "api-reference/endpoint/send-drafts/prepare-windowless-letter",
+                    "api-reference/endpoint/send-drafts/prepare-notecard",
+                    "api-reference/endpoint/send-drafts/prepare-giftcard",
+                    "api-reference/endpoint/send-drafts/prepare-magnacard",
+                    "api-reference/endpoint/send-drafts/get-send-draft"
+                ]
+              },
+              {
                 "group": "Creatives Library",
                 "icon": "palette",
                 "pages": [
