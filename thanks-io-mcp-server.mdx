@@ -221,6 +221,9 @@ To act for one of your sub-accounts, ask the assistant to use that sub-account. 
 | `list-message-templates` | Your saved messages and their handwriting settings. |
 | `create-message-template` | Save a message with its handwriting style, size and color, or a PDF to mail as a letter. |
 | `update-message-template` | Change one of your saved messages. |
+| `list-signatures` | Your saved signatures, each with the token that prints it in a handwritten message, such as `%YOUR_SIGNATURE:12%`, and which one is the default. A sub-account keeps its own list. |
+| `create-signature` | Save a signature from a name drawn in a handwriting style, or from an image of your real signature. The assistant asks you first that the signature is yours or that you may use it. Free plans keep one signature. |
+| `set-default-signature` | Choose the signature that `%YOUR_SIGNATURE%` prints when a message doesn't name one. |
 | `list-giftcard-brands` | Gift card brands you can send. |
 | `list-replacement-variables` | Every replacement variable a message or an HTML design can use, what each one prints, and which of your sender variables your account has set. |
 
@@ -341,7 +344,7 @@ Every tool is in one of three groups, by what it can do to your account. Each to
 
 These only read your account. They never change, charge or send anything.
 
-`get-account-overview`, `get-performance`, `get-marketing-playbook`, `get-account-info`, `list-sub-accounts`, `list-handwriting-styles`, `list-image-templates`, `list-message-templates`, `list-giftcard-brands`, `list-gifts`, `preview-gift`, `list-replacement-variables`, `list-creatives`, `get-creative`, `get-studio-design`, `list-studio-designs`, `list-mailing-lists`, `list-recipients`, `search-lead-topics`, `suggest-lead-locations`, `get-targeted-leads-preview`, `list-lead-feeds`, `list-orders`, `get-order`, `get-order-stats`, `list-order-recipients`, `search-order-recipients`, `list-webhooks`, `list-campaigns`
+`get-account-overview`, `get-performance`, `get-marketing-playbook`, `get-account-info`, `list-sub-accounts`, `list-handwriting-styles`, `list-image-templates`, `list-message-templates`, `list-signatures`, `list-giftcard-brands`, `list-gifts`, `preview-gift`, `list-replacement-variables`, `list-creatives`, `get-creative`, `get-studio-design`, `list-studio-designs`, `list-mailing-lists`, `list-recipients`, `search-lead-topics`, `suggest-lead-locations`, `get-targeted-leads-preview`, `list-lead-feeds`, `list-orders`, `get-order`, `get-order-stats`, `list-order-recipients`, `search-order-recipients`, `list-webhooks`, `list-campaigns`
 
 ### Write
 
@@ -352,6 +355,7 @@ These change your account, but never charge you or send anything outside thanks.
 | `create-image-template`, `update-image-template` | Saves or changes a front design. Updating replaces the design's name or image. |
 | `track-image-template-qr` | Replaces the QR code in a front design with a tracked one, or puts the original image back. |
 | `create-message-template`, `update-message-template` | Saves or changes a message. Updating replaces its text or settings. |
+| `create-signature`, `set-default-signature` | Saves a signature, or changes which one is the default. Renaming and deleting signatures stay in your dashboard. |
 | `create-creative`, `update-creative` | Saves or changes a creative. |
 | `create-studio-design`, `refine-studio-design`, `update-studio-design` | Creates or changes a ThanksAI Studio design. Designing is free. |
 | `save-studio-design-templates` | Saves a Studio design as templates and a creative. |
