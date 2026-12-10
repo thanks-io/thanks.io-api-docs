@@ -3,9 +3,15 @@
   "theme": "mint",
   "name": "thanks.io Direct Mail Automation Toolkit",
   "colors": {
-    "primary": "#4c1180",
-    "light": "#8e56f3",
-    "dark": "#6822c7"
+    "primary": "#0A3D80",
+    "light": "#4E8AD6",
+    "dark": "#0A3D80"
+  },
+  "background": {
+    "color": {
+      "light": "#F9FBFE",
+      "dark": "#060F1B"
+    }
   },
   "favicon": "/favicon.svg",
   "appearance": {
