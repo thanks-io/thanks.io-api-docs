@@ -11809,6 +11809,11 @@
                     "id": {
                       "type": "integer",
                       "example": 13
+                    },
+                    "signing_secret": {
+                      "type": "string",
+                      "description": "The secret the webhook's calls are signed with. The Signature header on each call is the hex HMAC-SHA256 of the raw request body, keyed with this secret. Returned only here and by Rotate Webhook Signing Secret, so store it.",
+                      "example": "3f1c2b9e-7a4d-4e8b-9c61-0d5e2f8a1b47"
                     }
                   }
                 },
@@ -11822,7 +11827,8 @@
                   "invoke_count": 0,
                   "updated_at": "2026-03-10T18:59:24.000000Z",
                   "created_at": "2026-03-10T18:59:24.000000Z",
-                  "id": 13
+                  "id": 13,
+                  "signing_secret": "3f1c2b9e-7a4d-4e8b-9c61-0d5e2f8a1b47"
                 }
               }
             }
@@ -12017,6 +12023,63 @@
                 },
                 "example": {
                   "status": "success"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+
+    "/webhooks/{webhookId}/rotate-secret": {
+      "parameters": [
+        {
+          "name": "webhookId",
+          "in": "path",
+          "description": "ID of webhook",
+          "required": true,
+          "schema": {
+            "type": "integer",
+            "example": 11
+          }
+        }
+      ],
+      "post": {
+        "tags": ["Webhooks"],
+        "operationId": "rotateWebhookSecret",
+        "summary": "Rotate Webhook Signing Secret",
+        "description": "Replace the webhook's signing secret and return the new one. Calls made from now on are signed with the new secret, and the old one stops matching immediately, so update your endpoint right away. See Verifying Webhook Signatures.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Content-Type": {
+                "schema": {
+                  "type": "string",
+                  "example": "application/json"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "signing_secret": {
+                      "type": "string",
+                      "description": "The new signing secret.",
+                      "example": "9b0e4d71-2c5a-4f3e-8a1d-6e7f3c2b9a05"
+                    }
+                  }
+                },
+                "example": {
+                  "signing_secret": "9b0e4d71-2c5a-4f3e-8a1d-6e7f3c2b9a05"
                 }
               }
             }

@@ -20,6 +20,10 @@ Every event payload includes `order.metadata`: the JSON object you submitted wit
 
 `order.metadata` is `null` for orders created without metadata, including orders created from the dashboard.
 
+## Verifying Calls
+
+Every call is signed with a secret that belongs to the webhook, in a `Signature` header. Check it on your endpoint to confirm the call came from thanks.io. See [Verifying Webhook Signatures](/webhooks/verifying-signatures).
+
 ## Webhooks Management
 
 You can add any number of webhooks in your dashboard under **Settings → [Webhooks](https://dashboard.thanks.io/app/settings/webhooks)**.

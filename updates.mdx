@@ -5,6 +5,20 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="December 15" tags={["New Feature", "API"]} >
+
+## Verify That Webhooks Come from thanks.io
+
+You can now confirm that every webhook call to your endpoint really came from thanks.io. Each POST carries a `Signature` header: the HMAC-SHA256 of the raw request body, keyed with that webhook's signing secret. Recompute it and reject any call that doesn't match.
+
+- **Find your secret:** in **Settings > Webhooks**, choose **Edit** on a webhook and click **Reveal signing secret**. A new webhook shows its secret right after you add it.
+- **API:** `POST /webhooks` now returns `signing_secret` in its response.
+- **Rotate it:** click **Rotate secret**, or call `POST /webhooks/{id}/rotate-secret`. The old secret stops working at once.
+
+Your existing webhooks already send the header, so nothing changes until you choose to check it. See [Verifying Webhook Signatures](/webhooks/verifying-signatures) for Node.js, PHP and Python examples.
+
+</Update>
+
 <Update label="December 9" tags={["New Feature"]} >
 
 ## Sign Handwritten Messages with Your Saved Signature

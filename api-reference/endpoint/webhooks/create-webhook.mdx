@@ -6,3 +6,7 @@ title: "Create Webhook"
 <Note>
 Webhooks are available on paid subscriptions only. Lead Board stage webhooks (`scan_board.status_update`) require the Business plan or higher and a `scan_board_status`. See [Lead Board Stage Change](/webhooks/available/scan-board-stage-change).
 </Note>
+
+<Tip>
+The response includes the webhook's `signing_secret`. Store it: it is not returned when you list or update webhooks. Your endpoint uses it to check the `Signature` header on every call, as described in [Verifying Webhook Signatures](/webhooks/verifying-signatures). If you lose it, rotate it with `POST /webhooks/{id}/rotate-secret`.
+</Tip>

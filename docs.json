@@ -382,7 +382,7 @@
           {
             "group": "Get Started",
             "icon": "play",
-            "pages": ["webhooks/introduction"]
+            "pages": ["webhooks/introduction", "webhooks/verifying-signatures"]
           },
           {
             "group": "Available Webhooks",

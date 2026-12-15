@@ -1,0 +1,129 @@
+---
+title: "Verifying Webhook Signatures"
+description: "Check the Signature header to confirm a webhook call came from thanks.io and wasn't changed on the way."
+---
+
+Every webhook call thanks.io sends is signed with a secret that belongs to that webhook. Your endpoint recomputes the signature from the request it received and compares it with the one in the `Signature` header. If they match, the call came from thanks.io and its body wasn't changed on the way. If they don't, reject the call.
+
+## The Signature Header
+
+Each `POST` carries these headers:
+
+| Header | Value |
+|---|---|
+| `Signature` | The HMAC-SHA256 of the raw request body, keyed with the webhook's signing secret, as 64 lowercase hex characters. |
+| `Webhook-Id` | A unique id for the call. Retries of the same call keep the same id, so you can use it to ignore duplicates. |
+| `Content-Type` | `application/json` |
+
+To verify a call:
+
+1. Read the **raw** request body, exactly as it arrived. Don't parse the JSON and re-encode it first: re-encoding can change spacing, key order or escaping, and the signature will no longer match.
+2. Compute the HMAC-SHA256 of that body, using the webhook's signing secret as the key, and hex-encode it.
+3. Compare the result with the `Signature` header using a constant-time comparison.
+4. Answer with a `2xx` status if it matches. Otherwise answer `401` and ignore the payload.
+
+## Finding Your Signing Secret
+
+Each webhook has its own secret.
+
+- **Dashboard:** open **Settings → [Webhooks](https://dashboard.thanks.io/app/settings/webhooks)**, edit the webhook, and choose **Reveal signing secret**. A new webhook also shows its secret straight after you add it.
+- **API:** the response from [Create Webhook](/api-reference/endpoint/webhooks/create-webhook) includes `signing_secret`. It is not returned when you list or update webhooks, so store it when you create the webhook.
+
+Keep the secret on your server. Anyone who has it can sign calls that your endpoint will accept.
+
+## Rotating the Secret
+
+Rotate the secret if it may have been exposed, or if you created the webhook through the API and didn't store it.
+
+- **Dashboard:** edit the webhook and choose **Rotate secret**.
+- **API:** `POST /api/v2/webhooks/{id}/rotate-secret`. The response is `{"signing_secret": "..."}`.
+
+Rotation takes effect immediately: calls made after it are signed with the new secret, and the old one stops matching. Update your endpoint right away, or it will reject calls until you do.
+
+## Examples
+
+Each example reads the raw body, checks the signature and only then parses the JSON.
+
+<CodeGroup>
+
+```javascript Node.js (Express)
+import crypto from 'node:crypto'
+import express from 'express'
+
+const app = express()
+const SIGNING_SECRET = process.env.THANKS_IO_WEBHOOK_SECRET
+
+// express.raw keeps the body as a Buffer, exactly as it arrived.
+app.post('/webhooks/thanks-io', express.raw({ type: 'application/json' }), (req, res) => {
+  const expected = crypto.createHmac('sha256', SIGNING_SECRET).update(req.body).digest('hex')
+  const received = req.get('Signature') ?? ''
+
+  const valid =
+    received.length === expected.length &&
+    crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected))
+
+  if (!valid) return res.sendStatus(401)
+
+  const event = JSON.parse(req.body.toString('utf8'))
+  // handle event.event_type ...
+  res.sendStatus(200)
+})
+```
+
+```php PHP
+<?php
+
+$secret = getenv('THANKS_IO_WEBHOOK_SECRET');
+$body = file_get_contents('php://input');
+$received = $_SERVER['HTTP_SIGNATURE'] ?? '';
+
+$expected = hash_hmac('sha256', $body, $secret);
+
+if (! hash_equals($expected, $received)) {
+    http_response_code(401);
+    exit;
+}
+
+$event = json_decode($body, true);
+// handle $event['event_type'] ...
+http_response_code(200);
+```
+
+```python Python (Flask)
+import hashlib
+import hmac
+import os
+
+from flask import Flask, abort, request
+
+app = Flask(__name__)
+SIGNING_SECRET = os.environ["THANKS_IO_WEBHOOK_SECRET"].encode()
+
+
+@app.post("/webhooks/thanks-io")
+def thanks_io_webhook():
+    body = request.get_data()  # raw bytes, before any JSON parsing
+    expected = hmac.new(SIGNING_SECRET, body, hashlib.sha256).hexdigest()
+    received = request.headers.get("Signature", "")
+
+    if not hmac.compare_digest(expected, received):
+        abort(401)
+
+    event = request.get_json()
+    # handle event["event_type"] ...
+    return "", 200
+```
+
+</CodeGroup>
+
+In Laravel, read the body with `$request->getContent()` and the header with `$request->header('Signature')`.
+
+## Testing Your Endpoint
+
+**Send Test** on the Webhooks page posts a sample payload signed the same way as a real event, so you can check your verification code before any mail is sent.
+
+## Limits
+
+- **Verify `POST` webhooks.** A webhook set to `GET` sends its payload in the query string, which can't be checked reliably against the signature. Use `POST` for any endpoint that verifies calls.
+- **The URL isn't signed.** The signature covers the request body only. Lead Board webhooks that fill replacement variables into their URL are signed over the same body as any other call.
+- **There is no signed timestamp.** Use `Webhook-Id`, or the payload's `event_id`, to ignore a call you have already handled.
