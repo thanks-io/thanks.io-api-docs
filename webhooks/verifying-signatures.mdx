@@ -48,10 +48,11 @@ Each example reads the raw body, checks the signature and only then parses the J
 
 ```javascript Node.js (Express)
 import crypto from 'node:crypto'
+import { env } from 'node:process'
 import express from 'express'
 
 const app = express()
-const SIGNING_SECRET = process.env.THANKS_IO_WEBHOOK_SECRET
+const SIGNING_SECRET = env.THANKS_IO_WEBHOOK_SECRET
 
 // express.raw keeps the body as a Buffer, exactly as it arrived.
 app.post('/webhooks/thanks-io', express.raw({ type: 'application/json' }), (req, res) => {
@@ -116,7 +117,7 @@ def thanks_io_webhook():
 
 </CodeGroup>
 
-In Laravel, read the body with `$request->getContent()` and the header with `$request->header('Signature')`.
+In any other framework, read the raw request body before it is parsed as JSON, read the `Signature` header, and compare them the same way.
 
 ## Testing Your Endpoint
 
