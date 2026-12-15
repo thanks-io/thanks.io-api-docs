@@ -5,6 +5,20 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="December 15" tags={["New Feature", "MCP"]} >
+
+## Save HTML Designs as Creatives
+
+An AI assistant connected to the thanks.io MCP server can now save an HTML design as a creative, so you can send it again and again by its `creative_id`. Each piece is filled in for its own recipient: replacement variables, Street View and map images, and tracked QR codes.
+
+- **MCP:** `create-creative` takes `front_html` and `background_html` with the message. `get-creative` with `include_html` returns the HTML, and `update-creative` replaces it.
+- **In the dashboard:** these creatives show an **HTML** label in **Creatives**. Choose **Edit HTML** to view the HTML, preview it for a sample recipient and save changes. Future orders and campaigns using the creative print the new design.
+- **What to know:** HTML creatives are created through an AI assistant only. Letters and gift cards take `front_html` only, and a gift card needs a saved gift card message template.
+
+See the [MCP server](/thanks-io-mcp-server).
+
+</Update>
+
 <Update label="December 15" tags={["New Feature", "API"]} >
 
 ## Verify That Webhooks Come from thanks.io
