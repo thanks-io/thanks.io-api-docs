@@ -16,6 +16,8 @@ description: "Event will fire whenever an Recipient's Order Item (Mail Piece) ch
 - **Delivered** : Mail piece has been delivered to recipient.
 - **Failed** : Mail piece was not able to be printed or delivered.
 
+When a piece fails, `order_item.failure` holds a readable message and `order_item.failure_code` a stable code for the reason. See [Order Item Failures](/api-reference/order-item-failures) for every code.
+
 
 ## Example
 
@@ -27,6 +29,7 @@ description: "Event will fire whenever an Recipient's Order Item (Mail Piece) ch
         "order_item.id": 2668662,
         "order_item.scans": null,
         "order_item.failure": null,
+        "order_item.failure_code": null,
         "recipient.name": "John Doe",
         "recipient.company": null,
         "recipient.address": "123 Fake St",

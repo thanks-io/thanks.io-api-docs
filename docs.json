@@ -153,6 +153,7 @@
               "api-reference/api-mode",
               "api-reference/audit-log",
               "api-reference/rate-limits",
+              "api-reference/order-item-failures",
               "api-reference/openapi-link"
             ]
           },

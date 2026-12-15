@@ -203,6 +203,12 @@
             "type": ["string", "null"],
             "example": null
           },
+          "order_item.failure_code": {
+            "type": ["string", "null"],
+            "description": "Stable, machine-readable reason the piece failed, or `null` if it did not fail. See [Order Item Failures](/api-reference/order-item-failures). New codes may be added; treat an unknown code like `other`.",
+            "enum": ["invalid_address", "address_undeliverable", "address_vacant", "address_no_stat", "unsupported_characters", "company_name_too_long", "do_not_mail_list", "suppression_list", "duplicate_in_order", "sent_recently", "message_too_large", "image_error", "custom_field_image_missing", "cma_report_error", "destination_not_supported", "gift_card_invalid_amount", "plan_restriction", "gift_unavailable", "gift_not_eligible", "gift_details_invalid", "gift_undeliverable", "order_cancelled", "printing_error", "other", null],
+            "example": null
+          },
           "recipient.name": {
             "type": ["string", "null"],
             "example": "John Doe"
@@ -567,6 +573,12 @@
             "type": ["string", "null"],
             "description": "Reason the piece could not be mailed or delivered, or `null` if there was no failure.",
             "example": "USPS lists address as 'no-stat' - address is unlikely to receive mail."
+          },
+          "failure_code": {
+            "type": ["string", "null"],
+            "description": "Stable, machine-readable reason the piece failed, or `null` if it did not fail. See [Order Item Failures](/api-reference/order-item-failures). New codes may be added; treat an unknown code like `other`.",
+            "enum": ["invalid_address", "address_undeliverable", "address_vacant", "address_no_stat", "unsupported_characters", "company_name_too_long", "do_not_mail_list", "suppression_list", "duplicate_in_order", "sent_recently", "message_too_large", "image_error", "custom_field_image_missing", "cma_report_error", "destination_not_supported", "gift_card_invalid_amount", "plan_restriction", "gift_unavailable", "gift_not_eligible", "gift_details_invalid", "gift_undeliverable", "order_cancelled", "printing_error", "other", null],
+            "example": "address_no_stat"
           },
           "recipient": {
             "type": "object",
@@ -3602,6 +3614,7 @@
                   "order_item.id": 2668662,
                   "order_item.scans": null,
                   "order_item.failure": null,
+                  "order_item.failure_code": null,
                   "recipient.name": "John Doe",
                   "recipient.company": null,
                   "recipient.address": "123 Fake St",
@@ -3748,6 +3761,7 @@
                   "order_item.id": 2668662,
                   "order_item.scans": null,
                   "order_item.failure": null,
+                  "order_item.failure_code": null,
                   "recipient.name": "John Doe",
                   "recipient.company": null,
                   "recipient.address": "123 Fake St",
@@ -3834,6 +3848,7 @@
                   "order_item.id": 2668661,
                   "order_item.scans": 4,
                   "order_item.failure": null,
+                  "order_item.failure_code": null,
                   "recipient.name": "John Doe",
                   "recipient.company": null,
                   "recipient.address": "123 Fake St",
@@ -3928,6 +3943,7 @@
                   "order_item.id": 2668661,
                   "order_item.scans": 4,
                   "order_item.failure": null,
+                  "order_item.failure_code": null,
                   "recipient.name": "John Doe",
                   "recipient.company": null,
                   "recipient.address": "123 Fake St",
@@ -12257,7 +12273,8 @@
                               "province": { "type": "string" },
                               "postal_code": { "type": "string" },
                               "country": { "type": "string" },
-                              "failure": { "type": "string" }
+                              "failure": { "type": "string" },
+                              "failure_code": { "type": ["string", "null"], "enum": ["invalid_address", "address_undeliverable", "address_vacant", "address_no_stat", "unsupported_characters", "company_name_too_long", "do_not_mail_list", "suppression_list", "duplicate_in_order", "sent_recently", "message_too_large", "image_error", "custom_field_image_missing", "cma_report_error", "destination_not_supported", "gift_card_invalid_amount", "plan_restriction", "gift_unavailable", "gift_not_eligible", "gift_details_invalid", "gift_undeliverable", "order_cancelled", "printing_error", "other", null], "description": "Stable, machine-readable reason the piece failed, or `null` if it did not fail. See [Order Item Failures](/api-reference/order-item-failures). New codes may be added; treat an unknown code like `other`." }
                             }
                           },
                           "example": [
@@ -12269,7 +12286,8 @@
                               "province": "FC",
                               "postal_code": "12345",
                               "country": "US",
-                              "failure": "USPS lists address as 'no-stat' - address is unlikely to receive mail."
+                              "failure": "USPS lists address as 'no-stat' - address is unlikely to receive mail.",
+                              "failure_code": "address_no_stat"
                             }
                           ]
                         },
@@ -12350,7 +12368,8 @@
                         "province": "FC",
                         "postal_code": "12345",
                         "country": "US",
-                        "failure": "USPS lists address as 'no-stat' - address is unlikely to receive mail."
+                        "failure": "USPS lists address as 'no-stat' - address is unlikely to receive mail.",
+                        "failure_code": "address_no_stat"
                       }
                     ],
                     "returned": []
@@ -12441,6 +12460,7 @@
                       "delivery_date": null,
                       "scans": 0,
                       "failure": null,
+                      "failure_code": null,
                       "recipient": {
                         "name": "Tobias Example",
                         "company": "thanks.io",
@@ -12476,6 +12496,7 @@
                       "delivery_date": "2025-09-15",
                       "scans": 2,
                       "failure": null,
+                      "failure_code": null,
                       "recipient": {
                         "name": "Current Resident",
                         "company": null,
@@ -12913,6 +12934,7 @@
                     "delivery_date": "2025-09-15",
                     "scans": 0,
                     "failure": null,
+                    "failure_code": null,
                     "recipient": {
                       "name": "Jane Doe",
                       "company": null,

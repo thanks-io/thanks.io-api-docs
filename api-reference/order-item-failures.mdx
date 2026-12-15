@@ -1,0 +1,77 @@
+---
+title: Order Item Failures
+description: "Every failure_code an order item can carry when a piece of mail is not sent or delivered, what each one means, and how to handle it."
+---
+
+When a piece of mail in an order can't be sent or delivered, its order item has the status `Failed` (or `Returned to Sender`) and two fields that say why:
+
+- `failure_code` - a stable, machine-readable code from the table below. Use this in your code.
+- `failure` - a human-readable message. Show it to people, but don't match on it: its wording can change.
+
+Both are `null` for a piece that did not fail. They appear wherever an order item does:
+
+- [List order items](/api-reference/endpoint/orders/list-order-items) - `failure_code` on each item.
+- [Track an order](/api-reference/endpoint/orders/track-order) - `failure_code` on each entry in `errors`.
+- The [Order Item Status Change](/webhooks/available/order-item-status-change) and [Order Item Delivered](/webhooks/available/order-item-delivered) webhooks - `order_item.failure_code`.
+
+```json
+{
+  "id": 2668662,
+  "status": "Failed",
+  "failure": "Postcard Sent To This Address Recently",
+  "failure_code": "sent_recently"
+}
+```
+
+<Note>
+New codes may be added over time, and an existing code never changes meaning. Treat a code you don't recognise the same as `other`.
+</Note>
+
+## Address problems
+
+| Code | Meaning | What you can do |
+|---|---|---|
+| `invalid_address` | The address could not be parsed or failed USPS address validation. | Correct the address and send again. |
+| `address_undeliverable` | USPS reports the address as undeliverable. | Confirm the address with the recipient. |
+| `address_vacant` | USPS lists the property as vacant. | Skipped by your vacant address check, which you can turn off in your mail preferences. |
+| `address_no_stat` | USPS lists the address as "no-stat", so it is unlikely to receive mail. | Skipped by your vacant address check, which you can turn off in your mail preferences. |
+| `unsupported_characters` | A recipient field contains characters that cannot be printed. | Remove emoji and unusual symbols from the recipient's details. |
+| `company_name_too_long` | The recipient's company name is longer than 40 characters. | Shorten the company name. |
+| `destination_not_supported` | This mailer type can't be sent to the destination country (for example a multi-page letter or a gift card sent outside the US). | Choose another mailer type for that recipient. |
+
+## Skipped by your lists and settings
+
+| Code | Meaning | What you can do |
+|---|---|---|
+| `do_not_mail_list` | The address is on a Do Not Mail list: your account's own list, or thanks.io's. The `failure` text says "Your" when it is your own list. | If it is on your list and should be mailed, remove it from the list. |
+| `suppression_list` | The address is on one of the order's suppression lists. | Remove the address from the suppression list, or send without it. |
+| `duplicate_in_order` | The same address appears more than once in the order. Only the first one is mailed. | None needed. |
+| `sent_recently` | The same mailer type was sent to this address recently. | Skipped by your duplicate prevention setting, which you can turn off in your mail preferences. |
+
+## Content and design problems
+
+| Code | Meaning | What you can do |
+|---|---|---|
+| `message_too_large` | The handwritten message doesn't fit on the card for this recipient once replacement variables are filled in. | Shorten the message or the custom field values it uses. |
+| `image_error` | The design could not be rendered for this recipient. | Send again. If it keeps happening, contact support. |
+| `custom_field_image_missing` | The design uses an image from a custom field that is empty or can't be reached for this recipient. | Fill in the custom field with a public image URL. |
+| `cma_report_error` | The CMA report for this address could not be generated or downloaded, for example because there are no comparable listings nearby. | Send without the CMA report for that address. |
+
+## Gift and gift card problems
+
+| Code | Meaning | What you can do |
+|---|---|---|
+| `gift_card_invalid_amount` | The gift card amount is not one of the amounts offered. | Use an amount from [List gift card brands](/api-reference/endpoint/giftcards/list-brands). |
+| `plan_restriction` | Your plan does not allow this send. | Upgrade your plan or change the send. |
+| `gift_unavailable` | The gift is no longer offered. | Choose another gift. |
+| `gift_not_eligible` | The gift can't ship to this address, such as a P.O. box, a military address, or a state outside the gift's shipping area. | Choose another gift or address. |
+| `gift_details_invalid` | The gift is missing details for this recipient, such as a name, or its note doesn't fit. | Add the missing details and send again. |
+| `gift_undeliverable` | The gift could not be delivered. The piece is refunded. | Confirm the address with the recipient. |
+
+## Other
+
+| Code | Meaning | What you can do |
+|---|---|---|
+| `order_cancelled` | The order was cancelled before this piece was mailed. | None needed. |
+| `printing_error` | The print vendor rejected the piece. | Send again. If it keeps happening, contact support. |
+| `other` | Any other failure. | Read the `failure` message, or contact [support@thanks.io](mailto:support@thanks.io). |
