@@ -81,6 +81,10 @@ Without them, an assistant can still check results, plan, design, save templates
   Once **Allow orders via MCP** is on, your assistant can send real mail. Orders are charged to your credit balance or card and cannot be recalled once printing starts. Gift card orders are also charged the face value of every card. The server instructs assistants to show you a preview with the total and wait for your confirmation before every send, so read the preview before you approve. Turning on a recurring campaign authorizes every send it will make on its schedule, and starting or resuming a lead feed authorizes every lead it buys until you pause or stop it.
 </Warning>
 
+### How Orders Are Paid
+
+An order is paid from your credit balance first. When the balance does not cover it and auto-recharge is on, the order charges your card on file for the shortfall plus your auto-recharge amount, the same as an API or campaign order. `preview-order` says which of these will happen before you approve, including the card charge and the last four digits of the card. When a send charges your card, the assistant tells you, and the account owner gets an email with the amount, the order and the new balance. If auto-recharge is off, or there is no card on file, an order the balance does not cover is refused and nothing is charged. Change auto-recharge under **Settings → Payment Method** in your dashboard.
+
 ## Set Up Your Assistant
 
 The quickest way is to ask your assistant to set itself up. Paste this into the assistant you use:
@@ -308,7 +312,7 @@ On the Free and Business plans, `preview-order` proof images carry a **DRAFT** w
 | `get-order` | Printing and delivery status, returns, QR scans and gift card redemptions for one order, or for up to 50 orders at once. |
 | `get-order-stats` | Spend, delivery, scans and redemptions over a date range, for the whole account or narrowed to one campaign, creative or mailer type. |
 | `list-order-recipients` | Everyone an order actually mailed, page by page. |
-| `search-order-recipients` | Whether a person or street address was mailed by any of your orders, and by which. |
+| `search-order-recipients` | Whether a person or street address was mailed by any of your orders, and by which. A piece that failed carries its reason and a stable [`failure_code`](/api-reference/order-item-failures). |
 | `cancel-order` | Cancel an order that is still under review. Orders that have started printing cannot be cancelled. |
 
 A mailing list shows who is on it now; `list-order-recipients` and `search-order-recipients` show who was actually mailed, which is what you need to check a contact against your CRM. Gift card codes are never returned.
@@ -331,6 +335,14 @@ Webhooks follow the same plan rules as in your dashboard: they need a paid plan,
 | `list-campaigns` | Your recurring campaigns and whether each is active. |
 | `create-campaign` | Create a recurring campaign for a mailing list, from a creative or from a saved front design and message. New campaigns start paused. |
 | `set-campaign-active` | Turn a campaign on or pause it. Turning one on needs **Allow orders via MCP**. Pausing is always allowed. |
+
+### Feedback
+
+| Tool | What it does |
+|---|---|
+| `submit-feedback` | Reports a problem with this connection to the thanks.io team: something you asked for that no tool does, a result the assistant could not act on, a tool that failed, or a wrong description. |
+
+Feedback describes the problem only, never recipient or personal data, and gets no reply. For anything that needs an answer, email [support@thanks.io](mailto:support@thanks.io). An account can send up to 5 reports an hour.
 
 ### Prompts
 
@@ -364,6 +376,7 @@ These change your account, but never charge you or send anything outside thanks.
 | `create-campaign` | Creates a recurring campaign, paused. Nothing is sent until it is turned on. |
 | `cancel-order` | Cancels an order that is still under review. |
 | `delete-webhook` | Stops a webhook. |
+| `submit-feedback` | Sends a short report about the connection to the thanks.io team. It holds no recipient or personal data. |
 
 ### Sensitive write
 
