@@ -253,6 +253,13 @@
                 ]
               },
               {
+                "group": "Signatures",
+                "icon": "signature",
+                "pages": [
+                    "api-reference/endpoint/signatures/list-signatures"
+                ]
+              },
+              {
                 "group": "Message Templates",
                 "icon": "message",
                 "pages": [

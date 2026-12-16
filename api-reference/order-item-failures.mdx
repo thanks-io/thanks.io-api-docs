@@ -23,6 +23,14 @@ Both are `null` for a piece that did not fail. They appear wherever an order ite
 }
 ```
 
+## Billing and resends
+
+- **A piece that fails before it is mailed is not charged.** When you place an order, its estimated cost (`authorization_total`) comes off your balance. Once every piece has been processed the order settles: `grand_total` counts only the pieces that were mailed, and the difference is credited back to your account balance. Credits go back to your thanks.io balance, not to your card.
+- **A piece marked `Returned to Sender` was printed and mailed,** so it is charged.
+- **Nothing is resent automatically.** To mail a failed piece, fix what its `failure_code` points to and send it again in a new order, or use [Replay an Order](/api-reference/endpoint/orders/replay-order).
+
+The [Order Item Status Change](/webhooks/available/order-item-status-change) webhook tells you when a piece fails.
+
 <Note>
 New codes may be added over time, and an existing code never changes meaning. Treat a code you don't recognise the same as `other`.
 </Note>
@@ -46,7 +54,7 @@ New codes may be added over time, and an existing code never changes meaning. Tr
 | `do_not_mail_list` | The address is on a Do Not Mail list: your account's own list, or thanks.io's. The `failure` text says "Your" when it is your own list. | If it is on your list and should be mailed, remove it from the list. |
 | `suppression_list` | The address is on one of the order's suppression lists. | Remove the address from the suppression list, or send without it. |
 | `duplicate_in_order` | The same address appears more than once in the order. Only the first one is mailed. | None needed. |
-| `sent_recently` | The same mailer type was sent to this address recently. | Skipped by your duplicate prevention setting, which you can turn off in your mail preferences. |
+| `sent_recently` | This address was sent mail in the last 36 hours. | Skipped by your Duplicate Prevention setting, which you can turn off in your mail preferences. See [Retries and Duplicate Protection](/api-reference/send-mailer-usage#duplicate-prevention-setting). |
 
 ## Content and design problems
 

@@ -5,6 +5,19 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="December 16" tags={["Improvement", "API"]} >
+
+## Find Your Signature IDs from the API and Dashboard
+
+Signing mail as different people from your own system is now simpler. Each saved signature shows its ID in **Branding > Signatures**, with a button that copies its token, such as `%YOUR_SIGNATURE:12%`.
+
+- **API:** `GET /signatures` lists your saved signatures with each one's ID, token and whether it's the default. Pass `sub_account_id` for a sub-account's own list.
+- **In your message:** put a token on a line of its own in `message` or a message template, and that signature prints there.
+
+See [Signatures](/api-reference/send-mailer-usage#signatures) and [List Signatures](/api-reference/endpoint/signatures/list-signatures).
+
+</Update>
+
 <Update label="December 15" tags={["New Feature", "MCP"]} >
 
 ## Save HTML Designs as Creatives

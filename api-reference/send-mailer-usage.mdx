@@ -135,6 +135,31 @@ The content can be specified in two ways:
 - Use `message` to provide the text directly.
 - Use `message_template` to reference a thanks.io message template. Message templates can include QR codes and handwriting settings.
 
+## _Signatures_
+
+There is no separate signature field. To sign a handwritten message with a saved signature, put a signature token on a line of its own in `message` or in a message template:
+
+- `%YOUR_SIGNATURE%` prints the default signature of the account the mail is sent from.
+- `%YOUR_SIGNATURE:<id>%` prints that saved signature, whichever is the default.
+
+```json
+{
+  "message": "Hi %FIRST_NAME%,\n\nThanks for choosing us for your move.\n\n%YOUR_SIGNATURE:12%",
+  "recipients": [
+    { "name": "Jane Doe", "address": "123 Main St", "city": "Austin", "province": "TX", "postal_code": "78701" }
+  ]
+}
+```
+
+Find each signature's ID and token with [List Signatures](/api-reference/endpoint/signatures/list-signatures) (`GET /signatures`), or on the Signatures list in your dashboard under **Branding > Signatures**, where each one shows its ID and a button that copies its token. Signatures are made in the dashboard: draw one, upload a photo of one, or type a name in a handwriting style.
+
+To sign each piece as a different person, such as each agent on a team:
+
+- Give each person a [sub-account](/api-reference/endpoint/sub-accounts/list-all) with their signature saved as its default, and send their mail as that sub-account with `%YOUR_SIGNATURE%`. The main account and each sub-account keep their own signatures, with no fallback between them.
+- Or keep every signature on one account and name the right one in each send with `%YOUR_SIGNATURE:<id>%`.
+
+A send whose message names a signature that isn't saved on the account it sends as is refused with a `400`, and nothing is charged. Signatures print in handwritten messages only, not in [HTML designs](#design-with-html).
+
 # Design with HTML
 
 Instead of an image, you can send a design as HTML. thanks.io renders it at print size and fills it in for each recipient.
@@ -237,6 +262,12 @@ Orders are printed and shipped within 1 business day. Typical delivery times fro
 | First Class | 5-10 business days |
 | Standard | 10-20 business days |
 
+# "Or Current Resident"
+
+Set `append_or_current_resident` to `true` to add "Or Current Resident" to the recipient's name line, so the piece is still delivered if the named person has moved. It is added only for recipients with no `company`, and never to gifts. It is off unless you send `true`.
+
+Your account can also turn it on for every order: **Append "Or Current Resident"** under **Settings > API Access** in your dashboard adds it to all API and Zapier orders, and while it is on, `append_or_current_resident: false` cannot turn it off. To mail named recipients only, switch that setting off and leave the field out (or send `false`). Each order's `append_or_current_resident` field in the response shows whether it was added.
+
 # Handwriting
 
 The handwriting style can be customized using the `handwriting_style`, `handwriting_color`, `handwriting_size`, and `handwriting_realism` fields.
@@ -277,3 +308,30 @@ Anything else is rejected with a validation error, and no order is created. Orde
 <Note>
   Metadata is passthrough data for your own systems. It is not used for personalization — to vary content per recipient, use replacement variables backed by recipient custom fields.
 </Note>
+
+# Retries and Duplicate Protection
+
+There is no idempotency key. Instead, thanks.io refuses a send that exactly repeats one your account placed less than 2 minutes earlier, so a retried request can't print or charge the same mail twice. The refusal is a `409`, and nothing is charged or mailed:
+
+```json
+{
+  "message": "An identical order was placed less than 2 minutes ago. Change the order, or wait 2 minutes, to send it again.",
+  "code": "duplicate_order",
+  "order_id": 1834221,
+  "failure": true
+}
+```
+
+`order_id` is the order your first request created. This covers every [Send Mailer](#which-endpoint-should-i-use) endpoint and [Send Gift](/api-reference/endpoint/gifts/send-gift).
+
+If a send times out or you lose the response:
+
+1. Retry the same request body within 2 minutes.
+2. A `409` with `code: duplicate_order` means the first request went through: use its `order_id`, for example with [Track an Order](/api-reference/endpoint/orders/track-order).
+3. Any other response is the result of the retry itself.
+
+`metadata` and `preview` are ignored when two requests are compared, so a retry that stamps a new attempt id in `metadata` is still caught. Changing anything that affects what is mailed (recipients, design, message, options) makes it a new order.
+
+## Duplicate Prevention setting
+
+A second, separate check works per address: with **Duplicate Prevention** on under **Settings > Mail Preferences**, a piece is not mailed to an address that was sent mail in the last 36 hours, even from a different order. The order is accepted, the skipped piece is marked `Failed` with `failure_code: sent_recently`, and it isn't charged. Duplicate Prevention is on by default; turn it off if your integration intends to mail the same address more than once within 36 hours. See [Order Item Failures](/api-reference/order-item-failures).

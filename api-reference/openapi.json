@@ -2963,6 +2963,57 @@
           }
         }
       },
+      "signature": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "The signature's ID, as used in `%YOUR_SIGNATURE:<id>%`.",
+            "example": 12
+          },
+          "name": {
+            "type": "string",
+            "description": "A label for the signature. It does not print.",
+            "example": "Dana Lee"
+          },
+          "image_url": {
+            "type": "string",
+            "description": "The signature image that prints.",
+            "example": "https://s3.amazonaws.com/content.thanks.io/signatures/abc123/7f3e.png"
+          },
+          "image_width": {
+            "type": ["integer", "null"],
+            "description": "Image width in pixels.",
+            "example": 600
+          },
+          "image_height": {
+            "type": ["integer", "null"],
+            "description": "Image height in pixels.",
+            "example": 200
+          },
+          "source": {
+            "type": "string",
+            "enum": ["drawn", "uploaded", "typed"],
+            "description": "How the signature was made in the dashboard.",
+            "example": "drawn"
+          },
+          "is_default": {
+            "type": "boolean",
+            "description": "Whether `%YOUR_SIGNATURE%` without an id prints this signature.",
+            "example": true
+          },
+          "token": {
+            "type": "string",
+            "description": "Put this on a line of its own in a handwritten message to print this signature.",
+            "example": "%YOUR_SIGNATURE:12%"
+          },
+          "created_at": {
+            "type": ["string", "null"],
+            "format": "date-time",
+            "example": "2026-12-01T15:04:05+00:00"
+          }
+        }
+      },
       "send-mailer-base": {
         "type": "object",
         "properties": {
@@ -3125,6 +3176,11 @@
             "description": "Custom return postal code for the order.",
             "example": "07095"
           },
+          "append_or_current_resident": {
+            "type": "boolean",
+            "description": "Add \"Or Current Resident\" to the recipient's name line, so the piece is delivered even if the named person has moved. Added only for recipients with no `company`. Off unless you send `true`. If **Append \"Or Current Resident\"** is on under Settings > API Access in your dashboard, it is added to every API and Zapier order and this field cannot turn it off: switch that setting off to control it per order. Never added to gifts.",
+            "example": false
+          },
           "metadata": {
             "type": ["object", "null"],
             "description": "Your own key/value data to store with the order. It is returned unchanged by the order endpoints and included in every webhook event for the order as `order.metadata`. Must be a JSON object rather than an array, and no larger than 8,192 bytes once encoded as JSON. thanks.io does not print or otherwise act on these values.",
@@ -3239,7 +3295,7 @@
           },
           "append_or_current_resident": {
             "type": "boolean",
-            "description": "Appended \"Or Current Resident\" for the order.  This is helpful if you want to ensure delivery.",
+            "description": "Whether \"Or Current Resident\" was added to the name line of recipients with no company. True when the request sent `append_or_current_resident: true`, or when the account setting Append \"Or Current Resident\" (Settings > API Access) is on.",
             "example": false
           },
 
@@ -3500,6 +3556,35 @@
             }
           }
         }
+      },
+      "DuplicateOrder": {
+        "description": "Duplicate order. The account placed an identical order less than 2 minutes ago, so this one was refused and nothing was charged or mailed. `order_id` is the order the first request created: use it instead of sending again. `metadata` and `preview` are ignored when comparing requests, so a different `metadata` value does not make a request new. Change what the order mails, or wait 2 minutes, to send it again. See Retries and Duplicate Protection in the Send Mailer usage guide.",
+        "content": {
+          "application/json": {
+            "schema": {
+              "type": "object",
+              "properties": {
+                "message": {
+                  "type": "string",
+                  "example": "An identical order was placed less than 2 minutes ago. Change the order, or wait 2 minutes, to send it again."
+                },
+                "code": {
+                  "type": "string",
+                  "example": "duplicate_order"
+                },
+                "order_id": {
+                  "type": ["integer", "null"],
+                  "description": "The order the first, identical request created. Null in the rare case it is not known yet.",
+                  "example": 1834221
+                },
+                "failure": {
+                  "type": "boolean",
+                  "example": true
+                }
+              }
+            }
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -3543,6 +3628,10 @@
     {
       "name": "Creatives Library",
       "description": "Your Creatives library: saved pairings of an image template and a message template. Sending one by `creative_id` is the recommended way to send. Creatives are designed in your dashboard; these endpoints list and read them so your integration can find the right `creative_id`."
+    },
+    {
+      "name": "Signatures",
+      "description": "Saved signatures that print inside a handwritten message. Signatures are made in your dashboard; this endpoint lists them so your integration can print one with `%YOUR_SIGNATURE:<id>%`."
     },
     {
       "name": "Handwriting Styles"
@@ -5473,7 +5562,7 @@
                       "handwriting_color": "rgba(31,0,113,0.80)",
                       "front_image": "https://s3.amazonaws.com/cdn.thanks.io/user_image_library/1533645532.png",
                       "message": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-                      "append_or_current_resident": true,
+                      "append_or_current_resident": false,
                       "type": "postcard",
                       "return_name": null,
                       "return_address": null,
@@ -5535,6 +5624,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/DuplicateOrder"
           },
           "500": {
             "$ref": "#/components/responses/UnknownError"
@@ -5709,7 +5801,7 @@
                       "handwriting_color": "rgba(31,0,113,0.80)",
                       "front_image": "https://s3.amazonaws.com/cdn.thanks.io/user_image_library/1533645532.png",
                       "message": "Lorem ipsum dolor sit amet",
-                      "append_or_current_resident": true,
+                      "append_or_current_resident": false,
                       "type": "magnacard",
                       "return_name": null,
                       "return_address": null,
@@ -5766,6 +5858,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/DuplicateOrder"
           },
           "500": {
             "$ref": "#/components/responses/UnknownError"
@@ -5962,7 +6057,7 @@
                       "handwriting_color": "rgba(31,0,113,0.80)",
                       "front_image": "https://cdn.thanks.io/letter-backgrounds/bg0.png",
                       "message": "Test Message",
-                      "append_or_current_resident": true,
+                      "append_or_current_resident": false,
                       "type": "letter",
                       "return_name": "Custom Return",
                       "return_address": "1 Main Street",
@@ -6029,6 +6124,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/DuplicateOrder"
           },
           "500": {
             "$ref": "#/components/responses/UnknownError"
@@ -6226,7 +6324,7 @@
                       "handwriting_color": "rgba(31,0,113,0.80)",
                       "front_image": "https://cdn.thanks.io/letter-backgrounds/bg0.png",
                       "message": "\n\n\n\n\n\n\n\nWhat is Lorem Ipsum? Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum. Why do we use it? It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).",
-                      "append_or_current_resident": true,
+                      "append_or_current_resident": false,
                       "type": "windowlessletter",
                       "return_name": "Custom Return",
                       "return_address": "1 Main Street",
@@ -6293,6 +6391,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/DuplicateOrder"
           },
           "500": {
             "$ref": "#/components/responses/UnknownError"
@@ -6489,7 +6590,7 @@
                       "handwriting_color": "rgba(31,0,113,0.80)",
                       "front_image": "https://s3.amazonaws.com/cdn.thanks.io/user_image_library/1533645532.png",
                       "message": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident.",
-                      "append_or_current_resident": true,
+                      "append_or_current_resident": false,
                       "type": "notecard",
                       "return_name": null,
                       "return_address": null,
@@ -6554,6 +6655,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/DuplicateOrder"
           },
           "500": {
             "$ref": "#/components/responses/UnknownError"
@@ -6744,7 +6848,7 @@
                       "handwriting_color": "#000001",
                       "front_image": "https://s3.amazonaws.com/cdn.thanks.io/user_image_library/1533645532.png",
                       "message": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
-                      "append_or_current_resident": true,
+                      "append_or_current_resident": false,
                       "type": "giftcard",
                       "return_name": null,
                       "return_address": null,
@@ -6812,6 +6916,9 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/DuplicateOrder"
           },
           "500": {
             "$ref": "#/components/responses/UnknownError"
@@ -10523,7 +10630,7 @@
             "description": "A free-plan account has no card on file (`code: gifts_require_card`), or the charge failed."
           },
           "409": {
-            "description": "An identical order was placed less than 2 minutes ago."
+            "description": "Duplicate order: an identical gift order was placed less than 2 minutes ago, so this one was refused and nothing was charged. The body carries `code: duplicate_order` and the first order's `order_id`."
           },
           "422": {
             "description": "The gift or note is invalid, or no recipient can receive a gift (`code: no_deliverable_recipients`)."
@@ -10878,6 +10985,75 @@
           },
           "403": {
             "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
+    },
+    "/signatures": {
+      "get": {
+        "tags": [
+          "Signatures"
+        ],
+        "operationId": "getSignatures",
+        "summary": "List Signatures",
+        "description": "List the signatures saved on your account, the default first, then newest. To print one in a handwritten message, put its `token` (such as `%YOUR_SIGNATURE:12%`) on a line of its own in `message` or a message template. `%YOUR_SIGNATURE%` without an id prints the one marked `is_default`. The main account and each sub-account keep their own signatures, with no fallback between them: pass `sub_account_id` for a sub-account's list, and send its mail as that sub-account. Signatures are made and managed in your dashboard under Branding > Signatures.",
+        "parameters": [
+          {
+            "name": "sub_account_id",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "List this sub-account's signatures instead of the main account's. A sub-account that isn't yours is refused with a 403."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/signature"
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": 12,
+                      "name": "Dana Lee",
+                      "image_url": "https://s3.amazonaws.com/content.thanks.io/signatures/abc123/7f3e.png",
+                      "image_width": 600,
+                      "image_height": 200,
+                      "source": "drawn",
+                      "is_default": true,
+                      "token": "%YOUR_SIGNATURE:12%",
+                      "created_at": "2026-12-01T15:04:05+00:00"
+                    },
+                    {
+                      "id": 15,
+                      "name": "Sam Ortiz",
+                      "image_url": "https://s3.amazonaws.com/content.thanks.io/signatures/abc123/9a1c.png",
+                      "image_width": 600,
+                      "image_height": 180,
+                      "source": "typed",
+                      "is_default": false,
+                      "token": "%YOUR_SIGNATURE:15%",
+                      "created_at": "2026-12-03T09:12:44+00:00"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The `sub_account_id` is not one of your sub-accounts."
           }
         }
       }
