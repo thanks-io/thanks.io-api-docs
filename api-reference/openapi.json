@@ -9081,6 +9081,15 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "A parameter is invalid, or `logo_url`, `overlay_url` or `background_url` doesn't point to a reachable image. `errors` names the field, for example `{\"errors\": {\"background_url\": [\"background_url URL is not valid\"]}}`."
+          },
+          "429": {
+            "description": "Too many requests from one IP address. Wait and try again."
+          },
+          "502": {
+            "description": "The image couldn't be built from valid input. Try again later."
           }
         }
       }
