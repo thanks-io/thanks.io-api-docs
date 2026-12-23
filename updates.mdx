@@ -5,6 +5,21 @@ rss: "true"
 mode: "wide"
 ---
 
+<Update label="December 23" tags={["New Feature", "MCP"]} >
+
+## Add Shopify and WooCommerce Customers to a Mailing List
+
+Your Shopify or WooCommerce store can now add the customer from every new order straight to a mailing list, using the store's own built-in webhooks. No Zapier needed. Pair the list with a days-after-added campaign and each new customer is mailed automatically.
+
+- **Get your URL:** in the list's **Advanced settings**, open the **Shopify** or **WooCommerce** tab on the **Recipient add webhook** card. For Klaviyo, Shopify Flow and other apps, click **Build a Request** on the **Webhook Builder** card in **Integrations & API**.
+- **Who gets added:** we use the order's shipping address. If there isn't one, we use the customer's default address (Shopify only) or the billing address. Orders with no street address add nobody and cost nothing, and a repeat customer at the same address isn't added twice.
+- **Testing:** place a real test order. Shopify's **Send test notification** doesn't add anyone.
+- **MCP:** ask your AI assistant for setup steps. `get-store-to-mailing-list-steps` covers each of these apps and says whether a campaign on the list will mail the people added. It never shares the webhook URL, which holds a private key.
+
+Adding recipients by webhook needs a paid plan. See the [MCP server](/thanks-io-mcp-server).
+
+</Update>
+
 <Update label="December 16" tags={["Improvement", "API"]} >
 
 ## Find Your Signature IDs from the API and Dashboard
