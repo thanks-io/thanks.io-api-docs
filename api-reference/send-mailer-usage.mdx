@@ -262,6 +262,26 @@ Orders are printed and shipped within 1 business day. Typical delivery times fro
 | First Class | 5-10 business days |
 | Standard | 10-20 business days |
 
+# Schedule a Send
+
+Use the optional `schedule_for` field on any `/send/*` endpoint to hold an order until a date you choose. The value is the date the order is released to print, as `YYYY-MM-DD`.
+
+```json
+{
+  "creative_id": 501,
+  "mailing_list_ids": [5166],
+  "schedule_for": "2027-03-15"
+}
+```
+
+- **Until the date**, the order stays in `reviewing` status. You can cancel it with [Cancel Order](/api-reference/endpoint/orders/cancel-order) at any point up to then.
+- **On the date**, the order goes to print. Delivery time is counted from that date, using the table under [Postage Class](#postage-class).
+- **A date of today or earlier** releases the order as if you had left the field out.
+
+The order is charged when you place it, not on the release date. Cancelling it returns the charge to your account as credits.
+
+`schedule_for` is not accepted on [send drafts](/api-reference/send-drafts-usage), and the estimate endpoints ignore it.
+
 # "Or Current Resident"
 
 Set `append_or_current_resident` to `true` to add "Or Current Resident" to the recipient's name line, so the piece is still delivered if the named person has moved. It is added only for recipients with no `company`, and never to gifts. It is off unless you send `true`.
