@@ -377,8 +377,7 @@
             "group": "Platform Integrations",
             "icon": "envelope",
             "pages": [
-              "native-integrations/available/email",
-              "native-integrations/available/embed-widget"
+              "native-integrations/available/email"
             ]
           }
         ]
