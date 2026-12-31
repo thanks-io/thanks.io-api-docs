@@ -266,6 +266,8 @@ Orders are printed and shipped within 1 business day. Typical delivery times fro
 
 Use the optional `schedule_for` field on any `/send/*` endpoint to hold an order until a date you choose. The value is the date the order is released to print, as `YYYY-MM-DD`.
 
+Scheduling needs a paid plan. A request from a free plan account that sets `schedule_for` is rejected with a `422` and no order is placed; leave the field out to send right away.
+
 ```json
 {
   "creative_id": 501,
@@ -280,7 +282,19 @@ Use the optional `schedule_for` field on any `/send/*` endpoint to hold an order
 
 The order is charged when you place it, not on the release date. Cancelling it returns the charge to your account as credits.
 
-`schedule_for` is not accepted on [send drafts](/api-reference/send-drafts-usage), and the estimate endpoints ignore it.
+### Cancelling a scheduled order
+
+[Cancel Order](/api-reference/endpoint/orders/cancel-order) answers with the HTTP status that tells you what happened:
+
+| Outcome | Status | Body |
+| --- | --- | --- |
+| Cancelled | `200` | `{ "order": { ... } }`, with `order.status` now `cancelled`. The charge is returned as credits. |
+| Already cancelled | `200` | The same body, unchanged, so a repeated request is safe. |
+| Past the cancellation window | `409` | `{ "status": "failed", "message": "Order #42708 can no longer be cancelled because it is already Printing.", "errors": [ ... ], "order": { ... } }`. The order was not cancelled and carries on. |
+
+The cancellation window closes when the order leaves `reviewing` status: on the `schedule_for` date for a scheduled order. Both outcomes include an `order` object, so check the status code rather than the body's shape.
+
+`schedule_for` is not accepted on [send drafts](/api-reference/send-drafts-usage). The estimate endpoints do not price it, but they validate it as the send does, so a free plan account gets the same `422` there.
 
 # "Or Current Resident"
 
