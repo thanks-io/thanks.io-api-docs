@@ -1110,7 +1110,7 @@
       "schedule-for": {
         "type": "string",
         "format": "date",
-        "description": "Optional. The date to release the order to print, as `YYYY-MM-DD`. Until that date the order stays in `reviewing` status and can be cancelled with Cancel Order; on that date it goes to print, and delivery time is counted from then. A date of today or earlier releases the order as usual. Leave it out to send without a schedule. The order is charged when it is placed, and a cancelled order's charge is returned as credits. See [Schedule a Send](/api-reference/send-mailer-usage#schedule-a-send).",
+        "description": "Optional. Needs a paid plan: a request from a free plan account that sets it is rejected with a `422`. The date to release the order to print, as `YYYY-MM-DD`. Until that date the order stays in `reviewing` status and can be cancelled with Cancel Order; on that date it goes to print, and delivery time is counted from then. A date of today or earlier releases the order as usual. Leave it out to send without a schedule. The order is charged when it is placed, and a cancelled order's charge is returned as credits. See [Schedule a Send](/api-reference/send-mailer-usage#schedule-a-send).",
         "example": "2027-03-15"
       },
       "creative-id": {
@@ -12877,7 +12877,7 @@
       "put": {
         "tags": ["Orders"],
         "summary": "Cancel Order",
-        "description": "If Order is in _Reviewing_ Status, then this will cancel the order and refund the credits for the order back to your account.  If the order can be successfully canceled, the status will be updated to _cancelled_. An order placed with `schedule_for` stays in _Reviewing_ until that date, so it can be cancelled up to then.",
+        "description": "Cancels an order that has not gone to print yet, and returns its charge to your account as credits.\n\nAn order can be cancelled only while it is in _Reviewing_ status. An order placed with `schedule_for` stays in _Reviewing_ until that date, so it can be cancelled up to then.\n\n- **Cancelled**: `200` with the order, its `status` now `cancelled`.\n- **Already cancelled**: `200` with the order, unchanged. Repeating a cancel request is safe.\n- **Past the cancellation window** (printing, printed, shipped, delivered or fulfilled): `409`. Nothing changes and the order carries on. The body has `status: \"failed\"`, a `message` naming the order's current status, and the `order` as it stands.\n\nCheck the HTTP status code, not only the body: both outcomes return an `order` object.",
         "parameters": [
           {
             "name": "orderId",
@@ -12890,7 +12890,7 @@
         ],
         "responses": {
           "200": {
-            "description": "OK",
+            "description": "The order was cancelled, or was already cancelled. `order.status` is `cancelled`.",
             "headers": {
               "Content-Type": {
                 "schema": {
@@ -12947,7 +12947,7 @@
                     "authorization_total": 73,
                     "total_recipients": 1,
                     "grand_total": 73,
-                    "status": "fulfilled",
+                    "status": "cancelled",
                     "method": "drip",
                     "email_cc": null,
                     "total_scans": 0,
@@ -12960,13 +12960,66 @@
                     "return_province": null,
                     "return_postal_code": null,
                     "display_addons": "+Standard Mail",
-                    "display_status": "Fulfilled",
+                    "display_status": "Cancelled",
                     "display_trigger": "Campaign",
                     "display_type": "Postcard-4x6",
                     "giftcard_brand_longname": "",
                     "metadata": {
                       "crm_deal_id": "D-1042"
                     }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The order belongs to another account.",
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "failed",
+                  "errors": ["Unauthorized"]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The order is past the cancellation window: it has already gone to print (or further), so it was not cancelled and nothing was refunded. `order` is the order as it stands.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "description": "Always `failed`.",
+                      "example": "failed"
+                    },
+                    "message": {
+                      "type": "string",
+                      "description": "Why the order was not cancelled, naming its current status.",
+                      "example": "Order #42708 can no longer be cancelled because it is already Printing."
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": { "type": "string" },
+                      "description": "The same message, as a one-item list."
+                    },
+                    "order": {
+                      "type": "object",
+                      "description": "The order, unchanged. Same fields as the `200` response."
+                    }
+                  }
+                },
+                "example": {
+                  "status": "failed",
+                  "message": "Order #42708 can no longer be cancelled because it is already Printing.",
+                  "errors": ["Order #42708 can no longer be cancelled because it is already Printing."],
+                  "order": {
+                    "id": 42708,
+                    "type": "postcard",
+                    "status": "processing",
+                    "display_status": "Printing"
                   }
                 }
               }
@@ -13020,7 +13073,7 @@
                   "schedule_for": {
                     "type": "string",
                     "format": "date",
-                    "description": "Optional. The date to release the replay to print, as `YYYY-MM-DD`. Until that date the replay stays in `reviewing` status and can be cancelled; on that date it goes to print. Leave it out to send without a schedule.",
+                    "description": "Optional. Needs a paid plan: a request from a free plan account that sets it is rejected with a `422`. The date to release the replay to print, as `YYYY-MM-DD`. Until that date the replay stays in `reviewing` status and can be cancelled; on that date it goes to print. Leave it out to send without a schedule.",
                     "example": "2027-03-15"
                   },
                   "metadata": {
