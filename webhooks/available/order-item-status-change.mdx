@@ -16,6 +16,10 @@ description: "Event will fire whenever an Recipient's Order Item (Mail Piece) ch
 - **Delivered** : Mail piece has been delivered to recipient.
 - **Failed** : Mail piece was not able to be printed or delivered.
 
+<Note>
+The `recipient.*` address fields always hold the address you submitted. If the address is updated through NCOA (National Change of Address) before mailing, the piece goes to the new address, but the new address is not included in any webhook or API response and no status or flag marks the update. A piece forwarded while in the mail reports **Re-routed**, also without the new address. There is no option to receive the new address.
+</Note>
+
 When a piece fails, `order_item.failure` holds a readable message and `order_item.failure_code` a stable code for the reason. See [Order Item Failures](/api-reference/order-item-failures) for every code.
 
 
